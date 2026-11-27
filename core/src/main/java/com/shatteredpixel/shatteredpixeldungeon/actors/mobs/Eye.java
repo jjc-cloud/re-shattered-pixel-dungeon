@@ -25,9 +25,9 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.CellContent;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.levels.TerrainInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
@@ -36,11 +36,8 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PurpleParticle
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfDisintegration;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.DisintegrationTrap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.EyeSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -161,9 +158,9 @@ public class Eye extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	protected void receiveDamage(int dmg, Object src) {
 		if (beamCharged) dmg /= 4;
-		super.damage(dmg, src);
+		super.receiveDamage(dmg, src);
 	}
 
 	@Override
@@ -202,7 +199,7 @@ public class Eye extends Mob {
 				int dmg = Random.NormalIntRange( 30, 50 );
 				dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
 
-				ch.damage( dmg, new DeathGaze() , Eye.this);
+				ch.damageMagic( dmg, new DeathGaze() , Eye.this);
 
 				if (Dungeon.level.heroFOV[pos]) {
 					ch.sprite.flash();
@@ -275,10 +272,9 @@ public class Eye extends Mob {
 		beamCharged = bundle.getBoolean(BEAM_CHARGED);
 	}
 
-	{
-		resistances.add( WandOfDisintegration.class );
-		resistances.add( DeathGaze.class );
-		resistances.add( DisintegrationTrap.class );
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.TRUE ? 0.5f : super.damageResistance(type);
 	}
 
 	private class Hunting extends Mob.Hunting{

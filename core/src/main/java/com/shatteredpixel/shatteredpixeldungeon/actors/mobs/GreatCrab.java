@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
@@ -73,10 +74,10 @@ public class GreatCrab extends Crab {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ){
+	protected void receiveDamage(int dmg, Object src){
 		//crab blocks all wand damage from the hero if it sees them.
 		//Direct damage is negated, but add-on effects and environmental effects go through as normal.
-		if (enemySeen
+		if (damageType(src) != DamageType.TRUE && enemySeen
 				&& state != SLEEPING
 				&& paralysed == 0
 				&& (src instanceof Wand || src instanceof ClericSpell)
@@ -87,7 +88,7 @@ public class GreatCrab extends Crab {
 			Sample.INSTANCE.play( Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
 			Statistics.questScores[0] -= 50;
 		} else {
-			super.damage( dmg, src );
+			super.receiveDamage( dmg, src );
 		}
 	}
 

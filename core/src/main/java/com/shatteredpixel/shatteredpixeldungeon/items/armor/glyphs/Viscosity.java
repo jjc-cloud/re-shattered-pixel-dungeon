@@ -25,12 +25,11 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Glyph;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MagicMissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -69,7 +68,7 @@ public class Viscosity extends Glyph {
 
 		private int level = 0;
 
-		public int deferDamage(int dmg, Char attacker){
+		public int deferDamage(int dmg, Char attacker, Object origin, DamageType type){
 			//account for icon stomach (just skip the glyph)
 			if (target.buff(Talent.WarriorFoodImmunity.class) != null){
 				return dmg;
@@ -90,10 +89,7 @@ public class Viscosity extends Glyph {
 
 			if (amount > 0){
 				DeferedDamage deferred = Buff.affect( target, DeferedDamage.class );
-				Object origin = attacker instanceof Hero
-						&& ((Hero) attacker).belongings.attackingWeapon() instanceof MagicMissileWeapon
-						? ((Hero) attacker).belongings.attackingWeapon() : attacker;
-				deferred.extend(amount, attacker, origin, !(origin instanceof MagicMissileWeapon));
+				deferred.extend(amount, attacker, origin, type);
 
 				target.sprite.showStatus( CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", amount) );
 			}
@@ -136,55 +132,50 @@ public class Viscosity extends Glyph {
 			for (Bundlable source : bundle.getCollection(SOURCES)) sources.add((SourceDebt) source);
 		}
 		
-		public void extend( float damage ) {
-			if (this.damage == 0){
-				//wait 1 turn before damaging if this is freshly applied
-				postpone(TICK);
-			}
-			this.damage += damage;
-			if (target != null) target.needsIncomingDOTUpdate = true;
+		public void extend(float damage) {
+			extend(damage, null, this, DamageType.SPECIAL);
 		}
 
-		public void extend(float damage, Char attacker, Object origin, boolean physical) {
-			int previousDamage = this.damage;
-			extend(damage);
-			int amount = this.damage - previousDamage;
-			if (attacker == null || origin == null || amount <= 0) return;
+		public void extend(float damage, Char attacker, Object origin, DamageType type) {
+			int amount = (int) damage;
+			if (amount <= 0) return;
+			if (this.damage == 0) postpone(TICK);
+			this.damage += amount;
+			if (target != null) target.needsIncomingDOTUpdate = true;
+			int actorId = attacker == null ? -1 : attacker.id();
 			Class<?> effect = Char.damageSourceClass(origin);
 			for (SourceDebt debt : sources) {
-				if (debt.actor == attacker.id() && debt.effect == effect && debt.physical == physical) {
+				if (debt.actor == actorId && debt.effect == effect && debt.type == type) {
 					debt.damage += amount;
 					return;
 				}
 			}
 			SourceDebt debt = new SourceDebt();
-			debt.actor = attacker.id();
+			debt.actor = actorId;
 			debt.effect = effect;
-			debt.physical = physical;
+			debt.type = type;
 			debt.damage = amount;
 			sources.add(debt);
 		}
 
-		private int resolveSourceDamage(int tickDamage) {
+		private void settleTick(int tickDamage) {
 			int remainingDamage = damage;
 			int remainingTick = tickDamage;
-			int allowed = 0;
-			for (SourceDebt debt : sources) {
+			for (SourceDebt debt : new ArrayList<>(sources)) {
+				if (remainingTick <= 0 || remainingDamage <= 0 || !target.isAlive()) break;
 				int share = (int) ((long) remainingTick * debt.damage / remainingDamage);
 				remainingDamage -= debt.damage;
 				remainingTick -= share;
 				debt.damage -= share;
-				Actor actor = Actor.findById(debt.actor);
-				if (!(actor instanceof Char) || !((Char) actor).blocksDomainDamage(debt.effect, debt.physical)) {
-					allowed += share;
+				Actor actor = debt.actor < 0 ? null : Actor.findById(debt.actor);
+				if (share > 0 && (!(actor instanceof Char) || !((Char) actor).blocksDamageDomain(debt.type))) {
+					target.damageTransferred(share, this, debt.effect, debt.type);
 				}
 			}
-			for (int i = sources.size() - 1; i >= 0; i--) {
-				if (sources.get(i).damage <= 0) sources.remove(i);
-			}
-			return allowed + remainingTick;
+			sources.removeIf(debt -> debt.damage <= 0);
+			if (remainingTick > 0 && target.isAlive()) target.damage(remainingTick, this);
 		}
-		
+
 		@Override
 		public int icon() {
 			return BuffIndicator.DEFERRED;
@@ -200,8 +191,7 @@ public class Viscosity extends Glyph {
 			if (target.isAlive()) {
 
 				int damageThisTick = Math.max(1, (int)(damage*0.1f));
-				int allowedDamage = resolveSourceDamage(damageThisTick);
-				if (allowedDamage > 0) target.damage(allowedDamage, this);
+				settleTick(damageThisTick);
 				if (target == Dungeon.hero && !target.isAlive()) {
 
 					Badges.validateDeathFromFriendlyMagic();
@@ -246,14 +236,14 @@ public class Viscosity extends Glyph {
 	public static class SourceDebt implements Bundlable {
 		private int actor;
 		private Class effect;
-		private boolean physical;
+		private DamageType type;
 		private int damage;
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			bundle.put("actor", actor);
 			bundle.put("effect", effect);
-			bundle.put("physical", physical);
+			bundle.put("type", type);
 			bundle.put("damage", damage);
 		}
 
@@ -261,7 +251,7 @@ public class Viscosity extends Glyph {
 		public void restoreFromBundle(Bundle bundle) {
 			actor = bundle.getInt("actor");
 			effect = bundle.getClass("effect");
-			physical = bundle.getBoolean("physical");
+			type = bundle.getEnum("type", DamageType.class);
 			damage = bundle.getInt("damage");
 		}
 	}

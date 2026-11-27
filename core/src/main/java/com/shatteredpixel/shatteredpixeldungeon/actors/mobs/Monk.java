@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -50,6 +51,11 @@ public class Monk extends Mob {
 		properties.add(Property.UNDEAD);
 	}
 	
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.PHYSICAL ? 0.20f : type.isMagical() ? -0.25f : 0f;
+	}
+
 	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange( 12, 25 );

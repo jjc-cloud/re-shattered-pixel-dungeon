@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StormCloud;
@@ -147,9 +148,9 @@ public abstract class YogFist extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	protected void receiveDamage(int dmg, Object src) {
 		int preHP = HP;
-		super.damage(dmg, src);
+		super.receiveDamage(dmg, src);
 		int dmgTaken = preHP - HP;
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
@@ -262,9 +263,12 @@ public abstract class YogFist extends Mob {
 
 		{
 			immunities.add(Frost.class);
+		}
 
-			resistances.add(StormCloud.class);
-			resistances.add(GeyserTrap.class);
+		@Override
+		protected float sourceDamageMultiplier(Class<?> source) {
+			if (source == StormCloud.class || source == GeyserTrap.class) return 0.5f;
+			return super.sourceDamageMultiplier(source);
 		}
 
 	}
@@ -306,7 +310,7 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
+		protected void receiveDamage(int dmg, Object src) {
 			int grassCells = 0;
 			for (int i : PathFinder.NEIGHBOURS9) {
 				if (Dungeon.level.hasTerrain(pos+i, Terrain.FURROWED_GRASS)
@@ -314,14 +318,9 @@ public abstract class YogFist extends Mob {
 					grassCells++;
 				}
 			}
-			if (grassCells > 0) dmg = Math.round(dmg * (6-grassCells)/6f);
+			if (grassCells > 0 && damageType(src) != DamageType.TRUE) dmg = Math.round(dmg * (6-grassCells)/6f);
 
-			//can be ignited, but takes no damage from burning
-			if (damageSourceClass(src) == Burning.class){
-				return;
-			}
-
-			super.damage(dmg, src);
+			super.receiveDamage(dmg, src);
 		}
 
 		@Override
@@ -401,11 +400,11 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
-			if (!isInvulnerable(damageSourceClass(src))
+		protected void receiveDamage(int dmg, Object src) {
+			if (damageType(src) != DamageType.TRUE && !isInvulnerable(damageSourceClass(src))
 					&& !(src instanceof Bleeding)
 					&& buff(Sickle.HarvestBleedTracker.class) == null){
-				dmg = Math.round( dmg * resist( damageSourceClass(src) ));
+				dmg = damageAfterSourceReduction(dmg, src);
 				if (dmg < 0){
 					return;
 				}
@@ -418,7 +417,7 @@ public abstract class YogFist extends Mob {
 				b.set(dmg*.6f);
 				sprite.showStatus(CharSprite.WARNING, Messages.titleCase(b.name()) + " " + (int)b.level());
 			} else{
-				super.damage(dmg, src);
+				super.receiveDamage(dmg, src);
 			}
 		}
 
@@ -461,16 +460,15 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
+		protected void receiveDamage(int dmg, Object src) {
 			if (!isInvulnerable(damageSourceClass(src)) && !(src instanceof Viscosity.DeferedDamage)){
-				dmg = Math.round( dmg * resist( damageSourceClass(src) ));
 				if (dmg >= 0) {
 					Buff.affect(this, Viscosity.DeferedDamage.class).extend(dmg, domainDamageActor,
-							domainDamageOrigin != null ? domainDamageOrigin : src, domainPhysicalDamage);
+							domainDamageOrigin != null ? domainDamageOrigin : src, damageType(src));
 					sprite.showStatus(CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", dmg));
 				}
 			} else{
-				super.damage(dmg, src);
+				super.receiveDamage(dmg, src);
 			}
 		}
 
@@ -509,7 +507,7 @@ public abstract class YogFist extends Mob {
 			Char enemy = this.enemy;
 			if (hit( this, enemy, true )) {
 
-				enemy.damage( Random.NormalIntRange(10, 20), new LightBeam() , this);
+				enemy.damageMagic( Random.NormalIntRange(10, 20), new LightBeam() , this);
 				Buff.prolong( enemy, Blindness.class, Blindness.DURATION/2f );
 
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
@@ -526,9 +524,9 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
+		protected void receiveDamage(int dmg, Object src) {
 			int beforeHP = HP;
-			super.damage(dmg, src);
+			super.receiveDamage(dmg, src);
 			if (isAlive() && beforeHP > HT/2 && HP <= HT/2){
 				hasTeleported = true;
 				HP = HT/2;
@@ -576,7 +574,7 @@ public abstract class YogFist extends Mob {
 			Char enemy = this.enemy;
 			if (hit( this, enemy, true )) {
 
-				enemy.damage( Random.NormalIntRange(10, 20), new DarkBolt() , this);
+				enemy.damageMagic( Random.NormalIntRange(10, 20), new DarkBolt() , this);
 
 				for (Light l : enemy.buffs(Light.class)){
 					l.weaken(50);
@@ -596,9 +594,9 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
+		protected void receiveDamage(int dmg, Object src) {
 			int beforeHP = HP;
-			super.damage(dmg, src);
+			super.receiveDamage(dmg, src);
 			if (isAlive() && beforeHP > HT/2 && HP <= HT/2){
 				hasTeleported = true;
 				HP = HT/2;

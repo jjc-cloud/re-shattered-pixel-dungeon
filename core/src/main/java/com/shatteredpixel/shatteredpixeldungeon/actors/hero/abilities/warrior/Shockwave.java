@@ -116,7 +116,6 @@ public class Shockwave extends ArmorAbility {
 								int scalingStr = hero.STR()-10;
 								int damage = Hero.heroDamageIntRange(5 + scalingStr, 10 + 2*scalingStr);
 								damage = Math.round(damage * (1f + 0.2f*hero.pointsInTalent(Talent.SHOCK_FORCE)));
-								damage -= ch.drRoll();
 								com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk rage = hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.class);
 								if (rage != null) damage = Math.round(rage.damageFactor(damage));
 
@@ -128,12 +127,12 @@ public class Shockwave extends ArmorAbility {
 									boolean wasEnemy = ch.alignment == Char.Alignment.ENEMY
 											|| (ch instanceof Mimic && ch.alignment == Char.Alignment.NEUTRAL);
 									damage = hero.attackProc(ch, damage);
-									ch.damagePhysical(damage, hero, hero);
+									ch.damage(damage, hero, hero);
 									if (hero.subClass == HeroSubClass.GLADIATOR && wasEnemy){
 										Buff.affect( hero, Combo.class ).hit( ch );
 									}
 								} else {
-									ch.damagePhysical(damage, hero, hero);
+									ch.damage(damage, hero, hero);
 								}
 								if (ch.isAlive()){
 									if (Random.Int(4) < hero.pointsInTalent(Talent.SHOCK_FORCE)){

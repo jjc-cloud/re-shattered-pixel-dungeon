@@ -22,7 +22,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -190,7 +189,7 @@ public class Berserk extends Buff implements ActionIndicator.Action {
 			if (pendingDamageSource != source) queueDamageRage(0f, source);
 		} else if (source instanceof Hunger) {
 			queueDamageRage(rawDamage * 0.01f, source);
-		} else if (indirectEnemyDamage && !AntiMagic.RESISTS.contains(Char.damageSourceClass(source))) {
+		} else if (indirectEnemyDamage && !target.damageType(source).isMagical()) {
 			queueDamageRage(rawDamage * 0.01f, source);
 		} else {
 			queueDamageRage(0f, source);

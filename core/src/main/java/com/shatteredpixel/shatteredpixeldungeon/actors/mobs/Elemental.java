@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Freezing;
@@ -80,6 +81,11 @@ public abstract class Elemental extends Mob {
 
 	protected boolean summonedALly;
 	
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.MAGIC ? 0.25f : 0f;
+	}
+
 	@Override
 	public int damageRoll() {
 		if (!summonedALly) {
@@ -531,7 +537,7 @@ public abstract class Elemental extends Mob {
 			}
 			
 			for (Char ch : affected) {
-				ch.damage( Math.round( damage * 0.4f ), new Shocking() , this);
+				ch.damageMagic( Math.round( damage * 0.4f ), new Shocking() , this);
 				if (ch == Dungeon.hero && !ch.isAlive()){
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail(this);

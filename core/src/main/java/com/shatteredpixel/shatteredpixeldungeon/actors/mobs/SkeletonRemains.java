@@ -164,9 +164,9 @@ public class SkeletonRemains extends Skeleton {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	protected void receiveDamage(int dmg, Object src) {
 		reveal();
-		super.damage( dmg, src );
+		super.receiveDamage( dmg, src );
 	}
 
 	@Override

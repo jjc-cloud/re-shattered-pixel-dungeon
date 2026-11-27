@@ -441,7 +441,7 @@ public class ElementalStrike extends ArmorAbility {
 			if (storedKineticDamage > 0) {
 				for (Char ch : affected) {
 					if (ch != primaryTarget) {
-						ch.damagePhysical(Math.round(storedKineticDamage * 0.4f * talentPower), ench, hero);
+						ch.damage(Math.round(storedKineticDamage * 0.4f * talentPower), ench, hero);
 					}
 				}
 				storedKineticDamage = 0;

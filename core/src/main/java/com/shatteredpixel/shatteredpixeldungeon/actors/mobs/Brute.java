@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ShieldBuff;
@@ -53,6 +54,11 @@ public class Brute extends Mob {
 	
 	protected boolean hasRaged = false;
 	
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.PHYSICAL ? 0.20f : type.isMagical() ? -0.25f : 0f;
+	}
+
 	@Override
 	public int damageRoll() {
 		return buff(BruteRage.class) != null ?

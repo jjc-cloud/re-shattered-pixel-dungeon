@@ -139,7 +139,7 @@ public class PetrifiedStatue extends Mob {
 	}
 	@Override public int defenseSkill(Char attacker) { return 0; }
 	@Override public int drRoll() { return 0; }
-	@Override public void damage(int damage, Object source) {
+	@Override protected void receiveDamage(int damage, Object source) {
 		if (damage >= 0 && isAlive()) die(source);
 	}
 	@Override public void destroy() {

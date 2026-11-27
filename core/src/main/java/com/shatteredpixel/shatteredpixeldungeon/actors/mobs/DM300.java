@@ -488,13 +488,13 @@ public class DM300 extends Mob {
 	private boolean invulnWarned = false;
 
 	@Override
-	public void damage(int dmg, Object src) {
+	protected void receiveDamage(int dmg, Object src) {
 		if (!BossHealthBar.isAssigned(DM300.this)){
 			notice();
 		}
 
 		int preHP = HP;
-		super.damage(dmg, src);
+		super.receiveDamage(dmg, src);
 		if (isInvulnerable(damageSourceClass(src))){
 			return;
 		}

@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
@@ -48,6 +49,11 @@ public class Bat extends Mob {
 		lootChance = 0.1667f; //by default, see lootChance()
 	}
 	
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.PHYSICAL ? -0.20f : 0f;
+	}
+
 	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange( 5, 18 );

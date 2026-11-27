@@ -21,8 +21,6 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles;
 
-import static com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSpellpower.scaleEffect;
-
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -55,7 +53,7 @@ public class Detonation extends MagicMissileWeapon {
 		Ballistica incoming = flight;
 		flight = null;
 		Char center = Actor.findChar(cell);
-		int knockback = scaleEffect(curUser, 2);
+		int knockback = 2;
 		super.onThrow(cell);
 		WandOfBlastWave.BlastWave.blast(cell);
 		Sample.INSTANCE.play(Assets.Sounds.BLAST);

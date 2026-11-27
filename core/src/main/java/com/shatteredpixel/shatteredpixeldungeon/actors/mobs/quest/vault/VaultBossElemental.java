@@ -27,12 +27,12 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.TerrainPropagation;
-import com.shatteredpixel.shatteredpixeldungeon.levels.TerrainInteractions;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
@@ -58,11 +58,11 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MagicMissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
@@ -557,10 +557,14 @@ public class VaultBossElemental extends Mob {
 	private boolean weakAnnounced = false;
 
 	@Override
-	public void damage(int dmg, Object src) {
+	protected void receiveDamage(int dmg, Object src) {
+		DamageType type = damageType(src);
+		boolean magicalAttack = src instanceof Wand || src instanceof ClericSpell
+				|| type == DamageType.MAGIC || type == DamageType.LIGHT
+				|| src instanceof Shocking || src instanceof MagicMissileWeapon;
 		//fire form is resistant to magic and weak to thrown weapons
 		if (form == ElementalForm.FIRE){
-			if (AntiMagic.RESISTS.contains(damageSourceClass(src))){
+			if (magicalAttack){
 				//prompts faster attacks, only do this if it's from the hero
 				if (src instanceof Wand || src instanceof ClericSpell){
 					GLog.w(Messages.get(this, "fire_resist"));
@@ -580,7 +584,7 @@ public class VaultBossElemental extends Mob {
 			if (src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon){
 				GLog.w(Messages.get(this, "frost_resist"));
 				//penalty is that the weapon sticks
-				dmg /= 4;
+				if (type != DamageType.TRUE) dmg /= 4;
 			} else if (src == Dungeon.hero && !(Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
 				if (!weakAnnounced){
 					GLog.p(Messages.get(this, "frost_weak"));
@@ -591,7 +595,7 @@ public class VaultBossElemental extends Mob {
 			}
 		//shock form is resistant to melee and weak to magic
 		} else if ( form == ElementalForm.SHOCK ){
-			if (AntiMagic.RESISTS.contains(damageSourceClass(src))){
+			if (magicalAttack){
 				if (!weakAnnounced){
 					GLog.p(Messages.get(this, "shock_weak"));
 					weakAnnounced = true;
@@ -602,14 +606,15 @@ public class VaultBossElemental extends Mob {
 				}
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
 				dmg += 5;
-			} else if (src instanceof Char && !(src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+			} else if (type != DamageType.TRUE && src instanceof Char
+					&& !(src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
 				//resisted text already in defenseproc, as well as shock penalty (only for the hero)
 				dmg /= 4;
 			}
 		}
 
 		int preHP = HP;
-		super.damage(dmg, src);
+		super.receiveDamage(dmg, src);
 		BossHealthBar.bleed(this, HP < HT/2);
 		int dmgTaken = preHP - HP;
 		if (dmgTaken > 0) {
@@ -704,11 +709,9 @@ public class VaultBossElemental extends Mob {
 	}
 
 	@Override
-	public float resist(Class effect) {
-		if (form == ElementalForm.SHOCK && effect == WandOfLightning.class){
-			return 1; //shock form doesn't resist wand of lightning as it's a wand, and wands are effective vs. shock form
-		}
-		return super.resist(effect);
+	protected float damageResistance(DamageType type, Class<?> source) {
+		if (form == ElementalForm.SHOCK && source == WandOfLightning.class) return 0f;
+		return super.damageResistance(type, source);
 	}
 
 	@Override

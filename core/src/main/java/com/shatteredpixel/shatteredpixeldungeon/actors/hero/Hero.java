@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AcuteHearing;
@@ -1720,10 +1721,10 @@ public class Hero extends Char {
 			}
 			if (enemy.isAlive() && buff(HolyWeapon.HolyWepBuff.class) != null) {
 				int dmg = subClass == HeroSubClass.PALADIN ? 6 : 2;
-				enemy.damage(Math.round(dmg * Weapon.Enchantment.genericProcChanceMultiplier(this)), HolyWeapon.INSTANCE, this);
+				enemy.damageMagic(Math.round(dmg * Weapon.Enchantment.genericProcChanceMultiplier(this)), HolyWeapon.INSTANCE, this);
 			}
 			if (enemy.isAlive() && buff(Smite.SmiteTracker.class) != null) {
-				enemy.damage(Smite.bonusDmg(this, enemy), Smite.INSTANCE, this);
+				enemy.damageMagic(Smite.bonusDmg(this, enemy), Smite.INSTANCE, this);
 			}
 		}
 		
@@ -1810,7 +1811,28 @@ public class Hero extends Char {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	protected float damageResistance(DamageType type) {
+		switch (heroClass) {
+			case WARRIOR:
+				return type == DamageType.PHYSICAL ? 0.20f : type == DamageType.MAGIC ? -0.25f : 0f;
+			case MAGE:
+				return type == DamageType.PHYSICAL ? -0.05f : type == DamageType.MAGIC ? 0.20f : 0f;
+			case ROGUE:
+				return type == DamageType.MAGIC ? -0.20f : type.isMagical() ? 0.25f : 0f;
+			case HUNTRESS:
+				return type.isMagical() && type != DamageType.MAGIC ? 0.20f : 0f;
+			case DUELIST:
+				return type == DamageType.PHYSICAL ? 0.10f : type == DamageType.MAGIC ? -0.10f : 0f;
+			case CLERIC:
+				return type == DamageType.PHYSICAL ? -0.10f : type.isMagical() ? 0.20f : 0f;
+			default:
+				return super.damageResistance(type);
+		}
+	}
+
+	@Override
+	protected void receiveDamage(int dmg, Object src) {
+		boolean trueDamage = damageType(src) == DamageType.TRUE;
 		HashSet<TurnDamageTracker> damageTrackers = buffs(TurnDamageTracker.class);
 		damageTrackers.removeIf(tracker -> !tracker.tracksDamage(src));
 		for (TurnDamageTracker tracker : damageTrackers) {
@@ -1822,7 +1844,7 @@ public class Hero extends Char {
 			return;
 		}
 		Berserk berserk = buff(Berserk.class);
-		if (berserk != null) dmg = Math.round(berserk.modifyIncomingDamage(dmg, src));
+		if (!trueDamage && berserk != null) dmg = Math.round(berserk.modifyIncomingDamage(dmg, src));
 
 		//“继续移动”只豁免环境或持续伤害，角色直接造成的伤害仍须中断。
 		//沿用实际施法者标记，覆盖不经过命中判定的怪物技能。
@@ -1837,48 +1859,50 @@ public class Hero extends Char {
 			GLog.w( Messages.get(this, "pain_resist") );
 		}
 
-		//temporarily assign to a float to avoid rounding a bunch
-		float damage = dmg;
+		if (!trueDamage) {
+			//temporarily assign to a float to avoid rounding a bunch
+			float damage = dmg;
 
-		Endure.EndureTracker endure = buff(Endure.EndureTracker.class);
-		if (!(src instanceof Char || src instanceof MagicMissileWeapon)){
-			//reduce damage here if it isn't coming from a character (if it is we already reduced it)
-			if (endure != null){
-				damage = endure.adjustDamageTaken(dmg);
+			Endure.EndureTracker endure = buff(Endure.EndureTracker.class);
+			if (!(src instanceof Char || src instanceof MagicMissileWeapon)){
+				//reduce damage here if it isn't coming from a character (if it is we already reduced it)
+				if (endure != null){
+					damage = endure.adjustDamageTaken(dmg);
+				}
+				//the same also applies to challenge scroll damage reduction
+				if (buff(ScrollOfChallenge.ChallengeArena.class) != null){
+					damage *= 0.67f;
+				}
+				//and to monk meditate damage reduction
+				if (buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
+					damage *= 0.2f;
+				}
 			}
-			//the same also applies to challenge scroll damage reduction
-			if (buff(ScrollOfChallenge.ChallengeArena.class) != null){
-				damage *= 0.67f;
+
+			//unused, could be removed
+			CapeOfThorns.Thorns thorns = buff( CapeOfThorns.Thorns.class );
+			if (thorns != null) {
+				damage = thorns.proc((int)damage, (src instanceof MagicMissileWeapon ? attacker
+						: src instanceof Char ? (Char)src : null), this);
 			}
-			//and to monk meditate damage reduction
-			if (buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
-				damage *= 0.2f;
+
+			if (buff(Talent.WarriorFoodImmunity.class) != null){
+				if (pointsInTalent(Talent.IRON_STOMACH) == 1)       damage /= 4f;
+				else if (pointsInTalent(Talent.IRON_STOMACH) == 2)  damage = 0;
 			}
+
+			dmg = Math.round(damage);
+
+			//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
+			dmg = (int)Math.ceil(dmg * RingOfTenacity.damageMultiplier( this ));
 		}
-
-		//unused, could be removed
-		CapeOfThorns.Thorns thorns = buff( CapeOfThorns.Thorns.class );
-		if (thorns != null) {
-			damage = thorns.proc((int)damage, (src instanceof MagicMissileWeapon ? attacker
-					: src instanceof Char ? (Char)src : null), this);
-		}
-
-		if (buff(Talent.WarriorFoodImmunity.class) != null){
-			if (pointsInTalent(Talent.IRON_STOMACH) == 1)       damage /= 4f;
-			else if (pointsInTalent(Talent.IRON_STOMACH) == 2)  damage = 0;
-		}
-
-		dmg = Math.round(damage);
-
-		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
-		dmg = (int)Math.ceil(dmg * RingOfTenacity.damageMultiplier( this ));
 
 		int healthBefore = HP;
 		int shieldBefore = shielding();
 		int preHP = HP + shieldBefore;
 		if (src instanceof Hunger) preHP -= shielding();
 		try {
-			super.damage( dmg, src );
+			super.receiveDamage( dmg, src );
 		} finally {
 			if (berserk != null) berserk.resolvePendingDamageRage();
 		}

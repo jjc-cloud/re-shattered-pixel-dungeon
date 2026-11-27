@@ -211,7 +211,6 @@ public class Bomb extends Item {
 				}
 
 				int dmg = damageRoll();
-				dmg -= ch.drRoll();
 
 				if (dmg > 0) {
 					ch.damage(dmg, this, damageSource());

@@ -214,7 +214,7 @@ public class GnollGeomancer extends Mob {
 
 					dmg = Math.min(dmg, buff(RockArmor.class).shielding());
 
-					damagePhysical(dmg, p, Dungeon.hero);
+					damage(dmg, p, Dungeon.hero);
 					sprite.bloodBurstA(Dungeon.hero.sprite.center(), dmg);
 					sprite.flash();
 
@@ -266,7 +266,7 @@ public class GnollGeomancer extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	protected void receiveDamage(int dmg, Object src) {
 		int hpBracket = HT / 3;
 
 		int curbracket = HP / hpBracket;
@@ -274,7 +274,7 @@ public class GnollGeomancer extends Mob {
 
 		inFinalBracket = curbracket == 0;
 
-		super.damage(dmg, src);
+		super.receiveDamage(dmg, src);
 
 		abilityCooldown -= dmg/10f;
 

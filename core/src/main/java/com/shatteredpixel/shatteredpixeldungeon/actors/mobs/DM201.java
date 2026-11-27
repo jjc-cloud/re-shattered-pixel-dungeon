@@ -52,14 +52,14 @@ public class DM201 extends DM200 {
 	private boolean threatened = false;
 
 	@Override
-	public void damage(int dmg, Object src) {
+	protected void receiveDamage(int dmg, Object src) {
 		if (!(src instanceof Corruption)) {
 			if ((src instanceof Char && !Dungeon.level.adjacent(pos, ((Char) src).pos))
 					|| enemy == null || !Dungeon.level.adjacent(pos, enemy.pos)) {
 				threatened = true;
 			}
 		}
-		super.damage(dmg, src);
+		super.receiveDamage(dmg, src);
 	}
 
 	public void onZapComplete(){

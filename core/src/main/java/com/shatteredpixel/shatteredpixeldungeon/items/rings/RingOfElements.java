@@ -84,15 +84,19 @@ public class RingOfElements extends Ring {
 		RESISTS.add( Electricity.class );
 		RESISTS.add( WaterVapor.class );
 
-		RESISTS.addAll( AntiMagic.RESISTS );
+		RESISTS.addAll( AntiMagic.STATUS_IMMUNITIES );
 	}
 	
+	public static float damageMultiplier(Char target) {
+		return (float)Math.pow(0.825, getBuffedBonus(target, Resistance.class));
+	}
+
 	public static float resist( Char target, Class effect ){
 		if (getBuffedBonus(target, Resistance.class) == 0) return 1f;
 		
 		for (Class c : RESISTS){
 			if (c.isAssignableFrom(effect)){
-				return (float)Math.pow(0.825, getBuffedBonus(target, Resistance.class));
+				return damageMultiplier(target);
 			}
 		}
 		

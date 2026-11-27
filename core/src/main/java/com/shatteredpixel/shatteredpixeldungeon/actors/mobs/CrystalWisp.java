@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -63,6 +64,12 @@ public class CrystalWisp extends Mob{
 				spriteClass = CrystalWispSprite.Red.class;
 				break;
 		}
+	}
+
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.PHYSICAL ? -0.25f
+				: type == DamageType.MAGIC || type == DamageType.LIGHT ? 0.50f : 0f;
 	}
 
 	@Override
@@ -130,7 +137,7 @@ public class CrystalWisp extends Mob{
 		if (hit( this, enemy, true )) {
 
 			int dmg = Random.NormalIntRange( 5, 10 );
-			enemy.damage( dmg, new LightBeam() , CrystalWisp.this);
+			enemy.damageMagic( dmg, new LightBeam() , CrystalWisp.this);
 
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Badges.validateDeathFromEnemyMagic();

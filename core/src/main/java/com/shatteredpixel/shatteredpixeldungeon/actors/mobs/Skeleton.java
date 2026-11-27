@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Petrification;
@@ -63,6 +64,11 @@ public class Skeleton extends Mob {
 		properties.add(Property.INORGANIC);
 	}
 	
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.PHYSICAL ? -0.20f : 0f;
+	}
+
 	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange( 2, 10 );
@@ -122,8 +128,6 @@ public class Skeleton extends Mob {
 					}
 				}
 
-				//apply DR twice (with 2 rolls for more consistency)
-				damage = Math.max( 0,  damage - (ch.drRoll() + ch.drRoll()) );
 				ch.damage( damage, this );
 				if (ch == Dungeon.hero && !ch.isAlive()) {
 					heroKilled = true;

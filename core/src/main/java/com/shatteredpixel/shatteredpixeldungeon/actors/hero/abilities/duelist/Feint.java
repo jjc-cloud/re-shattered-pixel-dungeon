@@ -203,7 +203,7 @@ public class Feint extends ArmorAbility {
 		}
 
 		@Override
-		public void damage( int dmg, Object src ) {
+		protected void receiveDamage(int dmg, Object src) {
 
 		}
 

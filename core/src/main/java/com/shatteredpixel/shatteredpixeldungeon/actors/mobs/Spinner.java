@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Web;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
@@ -217,8 +218,9 @@ public class Spinner extends Mob {
 		return direction == 7 ? 0 : direction+1;
 	}
 
-	{
-		resistances.add(Poison.class);
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.POISON ? 0.5f : super.damageResistance(type);
 	}
 	
 	{

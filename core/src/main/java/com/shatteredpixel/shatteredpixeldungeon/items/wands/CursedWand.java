@@ -590,7 +590,9 @@ public class CursedWand {
 				//does not harm allies if positive only
 				if (ch.alignment != Char.Alignment.ALLY || !positiveOnly){
 					//shocking dart damage and a little stun
-					ch.damage(Random.NormalIntRange(5 + Dungeon.scalingDepth() / 4, 10 + Dungeon.scalingDepth() / 4), new Electricity(), user);
+					int damage = Random.NormalIntRange(5 + Dungeon.scalingDepth() / 4, 10 + Dungeon.scalingDepth() / 4);
+					if (origin instanceof WildEnergy) ch.damage(damage, new Electricity(), user);
+					else ch.damageMagic(damage, new Electricity(), user);
 					if (ch.isAlive()) {
 						Buff.affect(ch, Paralysis.class, Paralysis.DURATION / 2f);
 					} else if (ch == Dungeon.hero){
@@ -831,7 +833,8 @@ public class CursedWand {
 						Burning burning = Buff.affect(ch, Burning.class);
 						burning.reignite(ch);
 						int dmg = Random.NormalIntRange(5 + Dungeon.scalingDepth(), 10 + Dungeon.scalingDepth()*2);
-						ch.damage(dmg, burning, user);
+						if (origin instanceof WildEnergy) ch.damage(dmg, burning, user);
+						else ch.damageMagic(dmg, burning, user);
 					}
 					if (Dungeon.level.flamable[i]){
 						GameScene.add(Blob.seed(i, 4, Fire.class));
@@ -916,28 +919,33 @@ public class CursedWand {
 						case 0: default:
 							Burning burning = Buff.affect(ch, Burning.class);
 							burning.reignite(ch);
-							ch.damage(dmg, burning, user);
+							if (origin instanceof WildEnergy) ch.damage(dmg, burning, user);
+							else ch.damageMagic(dmg, burning, user);
 							ch.sprite.emitter().burst(FlameParticle.FACTORY, 20);
 							break;
 						case 1:
-							ch.damage(dmg, new Frost(), user);
+							if (origin instanceof WildEnergy) ch.damage(dmg, new Frost(), user);
+							else ch.damageMagic(dmg, new Frost(), user);
 							if (ch.isAlive()) Buff.affect(ch, Frost.class, Frost.DURATION);
 							Splash.at( ch.sprite.center(), 0xFFB2D6FF, 20 );
 							break;
 						case 2:
 							Poison poison = Buff.affect(ch, Poison.class);
 							poison.set(3 + Dungeon.scalingDepth() / 2);
-							ch.damage(dmg, poison, user);
+							if (origin instanceof WildEnergy) ch.damage(dmg, poison, user);
+							else ch.damageMagic(dmg, poison, user);
 							ch.sprite.emitter().burst(PoisonParticle.SPLASH, 20);
 							break;
 						case 3:
 							Ooze ooze = Buff.affect(ch, Ooze.class);
 							ooze.set(Ooze.DURATION);
-							ch.damage(dmg, ooze, user);
+							if (origin instanceof WildEnergy) ch.damage(dmg, ooze, user);
+							else ch.damageMagic(dmg, ooze, user);
 							Splash.at( ch.sprite.center(), 0x000000, 20 );
 							break;
 						case 4:
-							ch.damage(dmg, new Electricity(), user);
+							if (origin instanceof WildEnergy) ch.damage(dmg, new Electricity(), user);
+							else ch.damageMagic(dmg, new Electricity(), user);
 							if (ch.isAlive()) Buff.affect(ch, Paralysis.class, Paralysis.DURATION);
 							ch.sprite.emitter().burst(SparkParticle.FACTORY, 20);
 							break;

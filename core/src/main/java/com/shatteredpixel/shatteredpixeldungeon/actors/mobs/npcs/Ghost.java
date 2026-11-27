@@ -112,7 +112,7 @@ public class Ghost extends NPC {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	protected void receiveDamage(int dmg, Object src) {
 		//do nothing
 	}
 

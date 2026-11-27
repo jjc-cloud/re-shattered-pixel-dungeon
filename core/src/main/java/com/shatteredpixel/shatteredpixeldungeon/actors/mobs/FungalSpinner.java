@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Regrowth;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -48,7 +49,7 @@ public class FungalSpinner extends Spinner {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	protected void receiveDamage(int dmg, Object src) {
 		int grassCells = 0;
 		for (int i : PathFinder.NEIGHBOURS9) {
 			if (Dungeon.level.hasTerrain(pos+i, Terrain.FURROWED_GRASS)
@@ -57,9 +58,9 @@ public class FungalSpinner extends Spinner {
 			}
 		}
 		//first adjacent grass cell reduces damage taken by 30%, each one after reduces by another 10%
-		if (grassCells > 0) dmg = Math.round(dmg * (8-grassCells)/10f);
+		if (grassCells > 0 && damageType(src) != DamageType.TRUE) dmg = Math.round(dmg * (8-grassCells)/10f);
 
-		super.damage(dmg, src);
+		super.receiveDamage(dmg, src);
 	}
 
 	@Override

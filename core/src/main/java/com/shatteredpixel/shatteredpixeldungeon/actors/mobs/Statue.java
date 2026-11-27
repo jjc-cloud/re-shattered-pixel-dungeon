@@ -126,13 +126,13 @@ public class Statue extends Mob {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	protected void receiveDamage(int dmg, Object src) {
 
 		if (state == PASSIVE) {
 			state = HUNTING;
 		}
 		
-		super.damage( dmg, src );
+		super.receiveDamage( dmg, src );
 	}
 	
 	@Override
@@ -195,8 +195,9 @@ public class Statue extends Mob {
 		return desc;
 	}
 	
-	{
-		resistances.add(Grim.class);
+	@Override
+	protected float sourceDamageMultiplier(Class<?> source) {
+		return source == Grim.class ? 0.5f : super.sourceDamageMultiplier(source);
 	}
 
 	public static Statue random(){

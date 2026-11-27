@@ -24,9 +24,9 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Rotberry;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -58,13 +58,12 @@ public class RotHeart extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		//TODO: when effect properties are done, change this to FIRE
-		if (src instanceof Burning) {
+	protected void receiveDamage(int dmg, Object src) {
+		if (dmg > 0 && damageType(src) == DamageType.FIRE && !isInvulnerable(damageSourceClass(src))) {
 			destroy();
 			sprite.die();
 		} else {
-			super.damage(dmg, src);
+			super.receiveDamage(dmg, src);
 		}
 	}
 
@@ -137,4 +136,9 @@ public class RotHeart extends Mob {
 		immunities.add( ToxicGas.class );
 	}
 
+
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.POISON ? 1f : super.damageResistance(type);
+	}
 }

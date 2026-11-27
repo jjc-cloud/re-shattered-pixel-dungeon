@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.FrozenAttack;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StormCloud;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WaterVapor;
@@ -44,7 +43,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corrosion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze;
@@ -95,12 +93,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.LifeLinkSpell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ShieldOfLight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Brute;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalSpire;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DwarfKing;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Elemental;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Necromancer;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Skeleton;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PrismaticImage;
@@ -110,17 +104,15 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Bulk;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Flow;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Obfuscation;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Potential;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Swiftness;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Viscosity;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfCleansing;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
@@ -131,28 +123,18 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportat
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfPsionicBlast;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.FerretTuft;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFireblast;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFrost;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blazing;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Grim;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Kinetic;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Vorpal;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sickle;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MagicMissileWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Skyfall;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.ShockingDart;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GeyserTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GnollRockfallTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrimTrap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -284,11 +266,6 @@ public abstract class Char extends Actor {
 			return true;
 		}
 
-		//we do a little raw position shuffling here so that the characters are never
-		// on the same cell when logic such as occupyCell() is triggered
-		int oldPos = pos;
-		int newPos = c.pos;
-
 		//can't swap or ally warp if either char is immovable
 		if (hasProp(this, Property.IMMOVABLE) || hasProp(c, Property.IMMOVABLE)){
 			return true;
@@ -304,22 +281,7 @@ public abstract class Char extends Actor {
 
 		//warp instantly with allies, mirrors, or the selected escape-plan target
 		if (c == Dungeon.hero && (Dungeon.hero.hasTalent(Talent.ALLY_WARP) || mirrorSwap || escapeSwap)){
-			PathFinder.buildDistanceMap(c.pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
-			if (PathFinder.distance[pos] == Integer.MAX_VALUE){
-				return true;
-			}
-			pos = newPos;
-			c.pos = oldPos;
-			ScrollOfTeleportation.appear(this, newPos);
-			ScrollOfTeleportation.appear(c, oldPos);
-			//the enemy we used escape plan on becomes the hero's current target,
-			//so that UI such as the attack indicator, target health, and item
-			//auto-aim follow the enemy we just swapped with
-			if (escapeSwap && this instanceof Mob){
-				AttackIndicator.target(this);
-			}
-			Dungeon.observe();
-			GameScene.updateFog();
+			warpWith(c, escapeSwap);
 			return true;
 		}
 
@@ -329,6 +291,10 @@ public abstract class Char extends Actor {
 			return true;
 		}
 
+		//we do a little raw position shuffling here so that the characters are never
+		// on the same cell when logic such as occupyCell() is triggered
+		int oldPos = pos;
+		int newPos = c.pos;
 		c.pos = oldPos;
 		moveSprite( oldPos, newPos );
 		move( newPos );
@@ -351,27 +317,44 @@ public abstract class Char extends Actor {
 		return true;
 	}
 	
+	private void warpWith(Char other, boolean escapeSwap) {
+		PathFinder.buildDistanceMap(other.pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
+		if (PathFinder.distance[pos] == Integer.MAX_VALUE) return;
+
+		int oldPos = pos;
+		int newPos = other.pos;
+		pos = newPos;
+		other.pos = oldPos;
+		ScrollOfTeleportation.appear(this, newPos);
+		ScrollOfTeleportation.appear(other, oldPos);
+		if (escapeSwap && this instanceof Mob) {
+			AttackIndicator.target(this);
+		}
+		Dungeon.observe();
+		GameScene.updateFog();
+	}
+
 	protected boolean moveSprite( int from, int to ) {
-		
+		boolean animate = sprite.parent != null && sprite.isVisible()
+				&& (Dungeon.level.heroFOV[from] || Dungeon.level.heroFOV[to]);
 		//听觉影像跟随原精灵，感知范围内也必须播放移动补间与行走动画。
-		boolean heardMovement = this instanceof Mob && Dungeon.hero != null
-				&& Dungeon.hero.buff(HearingLoss.class) == null
-				&& ((Dungeon.hero.buff(AcuteHearing.class) != null
-					&& Math.min(Dungeon.level.distance(Dungeon.hero.pos, from),
-							Dungeon.level.distance(Dungeon.hero.pos, to)) <= AcuteHearing.DISTANCE)
-				|| (Dungeon.hero.hasTalent(Talent.KEEN_HEARING) && ((Mob) this).state != ((Mob) this).SLEEPING
-					&& Math.min(Dungeon.level.distance(Dungeon.hero.pos, from),
-							Dungeon.level.distance(Dungeon.hero.pos, to)) <= 2 + Dungeon.hero.pointsInTalent(Talent.KEEN_HEARING)));
-		if (sprite.parent != null && (heardMovement
-				|| sprite.isVisible() && (Dungeon.level.heroFOV[from] || Dungeon.level.heroFOV[to]))) {
-			sprite.move( from, to );
-			return true;
+		if (!animate && sprite.parent != null && this instanceof Mob && Dungeon.hero != null
+				&& Dungeon.hero.buff(HearingLoss.class) == null) {
+			int hearingRange = Dungeon.hero.buff(AcuteHearing.class) != null ? AcuteHearing.DISTANCE : -1;
+			int keenHearing = ((Mob) this).state == ((Mob) this).SLEEPING ? 0 : Dungeon.hero.pointsInTalent(Talent.KEEN_HEARING);
+			if (keenHearing > 0) hearingRange = Math.max(hearingRange, 2 + keenHearing);
+			animate = hearingRange >= 0 && Math.min(Dungeon.level.distance(Dungeon.hero.pos, from),
+					Dungeon.level.distance(Dungeon.hero.pos, to)) <= hearingRange;
+		}
+
+		if (animate) {
+			sprite.move(from, to);
 		} else {
 			sprite.showWaterRipple(from);
 			sprite.turnTo(from, to);
-			sprite.place( to );
-			return true;
+			sprite.place(to);
 		}
+		return true;
 	}
 
 	public void hitSound( float pitch ){
@@ -438,9 +421,8 @@ public abstract class Char extends Actor {
 		}
 
 		boolean visibleFight = Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[enemy.pos];
-		MagicMissileWeapon magicWeapon = this instanceof Hero
-				&& ((Hero) this).belongings.attackingWeapon() instanceof MagicMissileWeapon
-				? (MagicMissileWeapon) ((Hero) this).belongings.attackingWeapon() : null;
+		KindOfWeapon weapon = this instanceof Hero ? ((Hero) this).belongings.attackingWeapon() : null;
+		MagicMissileWeapon magicWeapon = weapon instanceof MagicMissileWeapon ? (MagicMissileWeapon) weapon : null;
 
 		if (enemy.isInvulnerable(magicWeapon != null ? magicWeapon.getClass() : getClass())) {
 			if (enemy instanceof Hero) {
@@ -454,204 +436,10 @@ public abstract class Char extends Actor {
 			}
 
 			return false;
+		}
 
-		} else if (hit( this, enemy, accMulti, false )) {
-			
-			int dr = magicWeapon != null ? 0 : Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy));
-			
-			if (this instanceof Hero){
-				Hero h = (Hero)this;
-				if (h.belongings.attackingWeapon() instanceof MissileWeapon
-						&& h.subClass == HeroSubClass.SNIPER
-						&& !Dungeon.level.adjacent(FrozenAttack.origin(h), enemy.pos)){
-					dr = 0;
-				}
-
-				//unarmed abilities pierce armor, but flurry of blows only does so while empowered
-				if (h.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null
-						&& (h.buff(MonkEnergy.MonkAbility.FlurryStrikeTracker.class) == null
-							|| h.buff(MonkEnergy.MonkAbility.FlurryEmpowerTracker.class) != null)){
-					dr = 0;
-				}
-			}
-
-			//we use a float here briefly so that we don't have to constantly round while
-			// potentially applying various multiplier effects
-			float dmg;
-			Preparation prep = buff(Preparation.class);
-			if (prep != null){
-				dmg = prep.damageRoll(this);
-				if (this == Dungeon.hero && Dungeon.hero.hasTalent(Talent.BOUNTY_HUNTER)) {
-					Buff.affect(Dungeon.hero, Talent.BountyHunterTracker.class, 0.0f);
-				}
-			} else {
-				dmg = damageRoll();
-			}
-
-			dmg = dmg*dmgMulti;
-
-			//flat damage bonus is affected by multipliers
-			dmg += dmgBonus;
-
-			if (enemy.buff(GuidingLight.Illuminated.class) != null){
-				enemy.buff(GuidingLight.Illuminated.class).detach();
-				if (this == Dungeon.hero && Dungeon.hero.hasTalent(Talent.SEARING_LIGHT)){
-					dmg += 1 + 2*Dungeon.hero.pointsInTalent(Talent.SEARING_LIGHT);
-				}
-				if (this != Dungeon.hero && Dungeon.hero.subClass == HeroSubClass.PRIEST){
-					enemy.damageMagic(5+Dungeon.hero.lvl, GuidingLight.INSTANCE, Dungeon.hero);
-				}
-			}
-
-			Berserk berserk = buff(Berserk.class);
-			if (berserk != null) dmg = berserk.damageFactor(dmg);
-
-			if (buff( Fury.class ) != null) {
-				dmg *= 1.5f;
-			}
-
-			if (buff( PowerOfMany.PowerBuff.class) != null){
-				if (buff( BeamingRay.BeamingRayBoost.class) != null
-					&& buff( BeamingRay.BeamingRayBoost.class).object == enemy.id()){
-					dmg *= 1.3f + 0.05f*Dungeon.hero.pointsInTalent(Talent.BEAMING_RAY);
-				} else {
-					dmg *= 1.25f;
-				}
-			}
-
-			for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
-				dmg *= buff.meleeDamageFactor();
-			}
-
-			dmg *= AscensionChallenge.statModifier(this);
-
-			//friendly endure
-			Endure.EndureTracker endure = buff(Endure.EndureTracker.class);
-			if (endure != null) dmg = endure.damageFactor(dmg);
-
-			//enemy endure
-			endure = enemy.buff(Endure.EndureTracker.class);
-			if (endure != null){
-				dmg = endure.adjustDamageTaken(dmg);
-			}
-
-			if (enemy.buff(ScrollOfChallenge.ChallengeArena.class) != null){
-				dmg *= 0.67f;
-			}
-
-			if (Dungeon.hero.alignment == enemy.alignment
-					&& Dungeon.hero.buff(AuraOfProtection.AuraBuff.class) != null
-					&& (Dungeon.level.distance(enemy.pos, Dungeon.hero.pos) <= 2 || enemy.buff(LifeLinkSpell.LifeLinkSpellBuff.class) != null)){
-				dmg *= 0.9f - 0.1f*Dungeon.hero.pointsInTalent(Talent.AURA_OF_PROTECTION);
-			}
-
-			if (enemy.buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
-				dmg *= 0.2f;
-			}
-
-			if ( buff(Weakness.class) != null ){
-				dmg *= 0.67f;
-			}
-
-			boolean attackDamageBlocked = blocksDomainDamage(magicWeapon != null ? magicWeapon : this, magicWeapon == null);
-			int effectiveDamage = enemy.defenseProc(this, attackDamageBlocked ? 0 : Math.round(dmg));
-			//反击等命中机制照常触发，但被屏蔽的本体不消耗受击护盾。
-			//附魔仍按本次攻击的伤害计算自己的独立魔法段。
-			if (attackDamageBlocked) effectiveDamage = Math.round(dmg);
-			//do not trigger on-hit logic if defenseProc returned a negative value
-			if (effectiveDamage >= 0) {
-				effectiveDamage = Math.max(effectiveDamage - dr, 0);
-
-				if (!attackDamageBlocked && enemy.buff(Viscosity.ViscosityTracker.class) != null) {
-					effectiveDamage = enemy.buff(Viscosity.ViscosityTracker.class).deferDamage(effectiveDamage, this);
-					enemy.buff(Viscosity.ViscosityTracker.class).detach();
-				}
-
-				//vulnerable specifically applies after armor reductions
-				if (enemy.buff(Vulnerable.class) != null) {
-					effectiveDamage *= 1.33f;
-				}
-
-				effectiveDamage = attackProc(enemy, effectiveDamage);
-			}
-			if (visibleFight) {
-				if (effectiveDamage > 0 || !enemy.blockSound(Random.Float(0.96f, 1.05f))) {
-					hitSound(Random.Float(0.87f, 1.15f));
-				}
-			}
-
-			// If the enemy is already dead, interrupt the attack.
-			// This matters as defence procs can sometimes inflict self-damage, such as armor glyphs.
-			if (!enemy.isAlive()){
-				return true;
-			}
-
-			if (attackDamageBlocked) {
-				//本体被屏蔽时，仍单独结算允许的死神魔法追加，后续刺杀机制照常执行。
-				int grimDamage = enemy.resolveGrimDamage(this);
-				if (grimDamage > 0) {
-					if (enemy.sprite != null) enemy.sprite.showStatusWithIcon(CharSprite.NEGATIVE,
-							Integer.toString(grimDamage), FloatingText.MAGIC_DMG);
-					enemy.HP = Math.max(0, enemy.HP);
-					if (!enemy.isAlive()) enemy.die(this);
-					else if (enemy.HP == 0) DeathMark.processFearTheReaper(enemy);
-				}
-				effectiveDamage = 0;
-			} else {
-				Object source = magicWeapon != null ? magicWeapon : this;
-				boolean spellDamage = magicWeapon != null && AntiMagic.RESISTS.contains(magicWeapon.damageType());
-				if (spellDamage && effectiveDamage > 0) effectiveDamage = RingOfSpellpower.scaleEffect(this, effectiveDamage);
-				effectiveDamage = enemy.damageWithSource(effectiveDamage, source, this, source,
-						magicWeapon == null, spellDamage, bullyMultiplier);
-			}
-			//按本次攻击的伤害积怒，护盾吸收与剩余生命值不影响积累。
-			if (berserk != null) berserk.onAttackResolved(effectiveDamage);
-
-			if (buff(FireImbue.class) != null)  buff(FireImbue.class).proc(enemy);
-			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
-
-			if (enemy.isAlive() && enemy.alignment != alignment && prep != null && prep.canKO(enemy)){
-				enemy.HP = 0;
-				for (Buff b : enemy.buffs(Brute.BruteRage.class)){
-					b.detach();
-				}
-				if (!enemy.isAlive()) {
-					enemy.die(this);
-				} else {
-					//helps with triggering any on-damage effects that need to activate
-					enemy.damage(-1, this);
-					DeathMark.processFearTheReaper(enemy);
-				}
-				if (enemy.sprite != null) {
-					enemy.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(Preparation.class, "assassinated"));
-				}
-			}
-
-			if (enemy.sprite != null) {
-				enemy.sprite.bloodBurstA(sprite.center(), effectiveDamage);
-				enemy.sprite.flash();
-			}
-
-			if (!enemy.isAlive() && visibleFight) {
-				if (enemy == Dungeon.hero) {
-					
-					if (this == Dungeon.hero) {
-						return true;
-					}
-
-					//自己召唤物致死的两条死因（闹乌龙、倒戈）在 Hero.reallyDie 里一并结算
-					Dungeon.fail( this );
-					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
-					
-				} else if (this == Dungeon.hero) {
-					GLog.i( Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
-				}
-			}
-			
-			return true;
-			
-		} else if (!Char.hasProp(enemy, Property.OBJECT)) {
-
+		if (!hit(this, enemy, accMulti, false)) {
+			if (hasProp(enemy, Property.OBJECT)) return false;
 			if (enemy.sprite != null){
 				if (hitMissIcon != -1){
 					//dooking is a playful sound Ferrets can make, like low pitched chirping
@@ -670,13 +458,183 @@ public abstract class Char extends Actor {
 				//TODO enemy.defenseSound? currently miss plays for monks/crab even when they parry
 				Sample.INSTANCE.play(Assets.Sounds.MISS);
 			}
-			
-			return false;
-			
-		} else {
 			return false;
 		}
 
+		Object source = magicWeapon != null ? magicWeapon : this;
+		DamageType type = DamageType.ofSource(damageSourceClass(source), magicWeapon != null);
+		if (type == DamageType.PHYSICAL && this instanceof Hero) {
+			Hero hero = (Hero) this;
+			if (hero.belongings.attackingWeapon() instanceof MissileWeapon && hero.subClass == HeroSubClass.SNIPER
+					&& !Dungeon.level.adjacent(FrozenAttack.origin(hero), enemy.pos)) {
+				type = DamageType.ARMOR_PIERCING_PHYSICAL;
+			} else if (hero.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null
+					&& (hero.buff(MonkEnergy.MonkAbility.FlurryStrikeTracker.class) == null
+					|| hero.buff(MonkEnergy.MonkAbility.FlurryEmpowerTracker.class) != null)) {
+				type = DamageType.ARMOR_PIERCING_PHYSICAL;
+			}
+		}
+		int dr = type == DamageType.PHYSICAL ? enemy.armorDamageReduction() : 0;
+
+		Preparation prep = buff(Preparation.class);
+		float dmg;
+		if (prep != null){
+			dmg = prep.damageRoll(this);
+			if (this == Dungeon.hero && Dungeon.hero.hasTalent(Talent.BOUNTY_HUNTER)) {
+				Buff.affect(Dungeon.hero, Talent.BountyHunterTracker.class, 0.0f);
+			}
+		} else {
+			dmg = damageRoll();
+		}
+		dmg = dmg * dmgMulti + dmgBonus;
+
+		GuidingLight.Illuminated illuminated = enemy.buff(GuidingLight.Illuminated.class);
+		if (illuminated != null) {
+			illuminated.detach();
+			if (this == Dungeon.hero && Dungeon.hero.hasTalent(Talent.SEARING_LIGHT)){
+				dmg += 1 + 2*Dungeon.hero.pointsInTalent(Talent.SEARING_LIGHT);
+			}
+			if (this != Dungeon.hero && Dungeon.hero.subClass == HeroSubClass.PRIEST){
+				enemy.damageMagic(5+Dungeon.hero.lvl, GuidingLight.INSTANCE, Dungeon.hero);
+			}
+		}
+
+		Berserk berserk = buff(Berserk.class);
+		if (berserk != null) dmg = berserk.damageFactor(dmg);
+
+		if (buff( Fury.class ) != null) {
+			dmg *= 1.5f;
+		}
+
+		if (buff( PowerOfMany.PowerBuff.class) != null){
+			BeamingRay.BeamingRayBoost boost = buff(BeamingRay.BeamingRayBoost.class);
+			if (boost != null && boost.object == enemy.id()) {
+				dmg *= 1.3f + 0.05f*Dungeon.hero.pointsInTalent(Talent.BEAMING_RAY);
+			} else {
+				dmg *= 1.25f;
+			}
+		}
+
+		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
+			dmg *= buff.meleeDamageFactor();
+		}
+
+		dmg *= AscensionChallenge.statModifier(this);
+
+		//friendly endure
+		Endure.EndureTracker endure = buff(Endure.EndureTracker.class);
+		if (endure != null) dmg = endure.damageFactor(dmg);
+
+		if (buff(Weakness.class) != null) {
+			dmg *= 0.67f;
+		}
+
+		float resistanceMultiplier = 1f - enemy.damageResistance(type, damageSourceClass(source));
+		dmg *= resistanceMultiplier;
+
+		//enemy endure
+		endure = enemy.buff(Endure.EndureTracker.class);
+		if (type != DamageType.TRUE && endure != null){
+			dmg = endure.adjustDamageTaken(dmg);
+		}
+
+		if (type != DamageType.TRUE && enemy.buff(ScrollOfChallenge.ChallengeArena.class) != null){
+			dmg *= 0.67f;
+		}
+
+		if (type != DamageType.TRUE && Dungeon.hero.alignment == enemy.alignment
+				&& Dungeon.hero.buff(AuraOfProtection.AuraBuff.class) != null
+				&& (Dungeon.level.distance(enemy.pos, Dungeon.hero.pos) <= 2 || enemy.buff(LifeLinkSpell.LifeLinkSpellBuff.class) != null)){
+			dmg *= 0.9f - 0.1f*Dungeon.hero.pointsInTalent(Talent.AURA_OF_PROTECTION);
+		}
+
+		if (type != DamageType.TRUE && enemy.buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
+			dmg *= 0.2f;
+		}
+
+		boolean attackDamageBlocked = blocksDamageDomain(type);
+		int effectiveDamage = type == DamageType.TRUE ? Math.round(dmg)
+				: enemy.defenseProc(this, attackDamageBlocked ? 0 : Math.round(dmg));
+		if (attackDamageBlocked) effectiveDamage = Math.round(dmg);
+		//do not trigger on-hit logic if defenseProc returned a negative value
+		if (effectiveDamage >= 0) {
+			effectiveDamage = Math.max(effectiveDamage - dr, 0);
+
+			if (!attackDamageBlocked && type != DamageType.TRUE && enemy.buff(Viscosity.ViscosityTracker.class) != null) {
+				effectiveDamage = enemy.buff(Viscosity.ViscosityTracker.class).deferDamage(effectiveDamage, this, source, type);
+				enemy.buff(Viscosity.ViscosityTracker.class).detach();
+			}
+
+			//vulnerable specifically applies after armor reductions
+			if (type != DamageType.TRUE && enemy.buff(Vulnerable.class) != null) {
+				effectiveDamage *= 1.33f;
+			}
+
+			effectiveDamage = attackProc(enemy, effectiveDamage);
+			if (resistanceMultiplier == 0f) effectiveDamage = 0;
+		}
+		if (visibleFight && (effectiveDamage > 0 || !enemy.blockSound(Random.Float(0.96f, 1.05f)))) {
+			hitSound(Random.Float(0.87f, 1.15f));
+		}
+
+		// If the enemy is already dead, interrupt the attack.
+		// This matters as defence procs can sometimes inflict self-damage, such as armor glyphs.
+		if (!enemy.isAlive()){
+			return true;
+		}
+
+		if (attackDamageBlocked) {
+			enemy.resolveGrimDamage(this);
+			effectiveDamage = 0;
+		} else {
+			effectiveDamage = enemy.damageWithSource(effectiveDamage, source, this, source,
+					type, false, true, bullyMultiplier);
+		}
+		//按本次攻击的伤害积怒，护盾吸收与剩余生命值不影响积累。
+		if (berserk != null) berserk.onAttackResolved(effectiveDamage);
+
+		FireImbue fire = buff(FireImbue.class);
+		if (fire != null) fire.proc(enemy);
+		FrostImbue frost = buff(FrostImbue.class);
+		if (frost != null) frost.proc(enemy);
+
+		if (enemy.isAlive() && enemy.alignment != alignment && prep != null && prep.canKO(enemy)){
+			enemy.HP = 0;
+			for (Buff b : enemy.buffs(Brute.BruteRage.class)){
+				b.detach();
+			}
+			if (!enemy.isAlive()) {
+				enemy.die(this);
+			} else {
+				DeathMark.processFearTheReaper(enemy);
+			}
+			if (enemy.sprite != null) {
+				enemy.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(Preparation.class, "assassinated"));
+			}
+		}
+
+		if (enemy.sprite != null) {
+			enemy.sprite.bloodBurstA(sprite.center(), effectiveDamage);
+			enemy.sprite.flash();
+		}
+
+		if (!enemy.isAlive() && visibleFight) {
+			if (enemy == Dungeon.hero) {
+
+				if (this == Dungeon.hero) {
+					return true;
+				}
+
+				//自己召唤物致死的两条死因（闹乌龙、倒戈）在 Hero.reallyDie 里一并结算
+				Dungeon.fail( this );
+				GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+
+			} else if (this == Dungeon.hero) {
+				GLog.i( Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
+			}
+		}
+
+		return true;
 	}
 
 	public static int INFINITE_ACCURACY = 1_000_000;
@@ -889,7 +847,10 @@ public abstract class Char extends Actor {
 		cachedIncomingDOT = 0;
 		for (Buff b : buffs()){
 			if (b instanceof Buff.DOTbuff){
-				cachedIncomingDOT += Math.round(resist(b.getClass()) * ((Buff.DOTbuff) b).totalIncomingDMG());
+				DamageType type = damageType(b);
+				float resistanceMultiplier = 1f - damageResistance(type, b.getClass());
+				cachedIncomingDOT += Math.round(resistanceMultiplier * damageReductionMultiplier(b.getClass(), type)
+						* ((Buff.DOTbuff) b).totalIncomingDMG());
 			}
 		}
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
@@ -905,39 +866,53 @@ public abstract class Char extends Actor {
 				: source instanceof Class ? (Class<?>) source : source.getClass();
 	}
 
-	public boolean blocksDomainDamage(Object source, boolean physical) {
-		if (source == null) return false;
-		return blocksDamageDomain(physical, AntiMagic.RESISTS.contains(damageSourceClass(source)));
+	public final DamageType damageType(Object source) {
+		return activeDamageSource == source && activeDamageType != null ? activeDamageType
+				: DamageType.ofSource(damageSourceClass(source), false);
 	}
 
-	private boolean blocksDamageDomain(boolean physical, boolean magic) {
-		if (!magic && !physical) return false;
+	public final boolean blocksDamageDomain(DamageType type) {
+		if (!type.isMagical() && !type.isPhysical()) return false;
 		for (DamageDomain domain : buffs(DamageDomain.class)) {
-			if (magic ? domain.blocksMagic : domain.blocksPhysical) return true;
+			if (type.isMagical() ? domain.blocksMagic : domain.blocksPhysical) return true;
 		}
 		return false;
 	}
 
 	protected Char domainDamageActor;
 	protected Object domainDamageOrigin;
-	protected boolean domainPhysicalDamage;
-	private boolean domainSpellDamage;
+	private Object activeDamageSource;
+	private DamageType activeDamageType;
 
-	//保留原伤害来源供抗性、死亡记录和怪物逻辑使用，另行传递实际施法者。
+	public final void damage(int dmg, Object source) {
+		damage(dmg, source, source instanceof Char ? (Char) source : null);
+	}
+
 	public final void damage(int dmg, Object source, Char attacker) {
-		float bullyMultiplier = dmg > 0 && source instanceof Wand ? bullyDamageMultiplier(attacker) : 1f;
-		damageWithSource(dmg, source, attacker, source, false, source instanceof Wand, bullyMultiplier);
+		boolean spell = source instanceof Wand;
+		float bullyMultiplier = dmg > 0 && spell ? bullyDamageMultiplier(attacker) : 1f;
+		damageWithSource(dmg, source, attacker, source,
+				DamageType.ofSource(damageSourceClass(source), spell), spell, false, bullyMultiplier);
 	}
 
 	/** Applies spellpower to raw spell damage. Wands that already scale their rolls use damage instead. */
 	public final void damageMagic(int dmg, Object source, Char caster) {
+		DamageType type = DamageType.ofSource(damageSourceClass(source), true);
 		if (dmg > 0) dmg = RingOfSpellpower.scaleEffect(caster, dmg);
 		float bullyMultiplier = dmg > 0 && source instanceof Wand ? bullyDamageMultiplier(caster) : 1f;
-		damageWithSource(dmg, source, caster, source, false, true, bullyMultiplier);
+		damageWithSource(dmg, source, caster, source, type, true, false, bullyMultiplier);
 	}
 
-	public final void damagePhysical(int dmg, Object source, Char attacker) {
-		damageWithSource(dmg, source, attacker, source, true, false, 1f);
+	public final void damage(int dmg, Object source, Char attacker, DamageType type) {
+		damageWithSource(dmg, source, attacker, source, type, false, false, 1f);
+	}
+
+	public final void damageTransferred(int dmg, Object source, Object origin, DamageType type) {
+		damageWithSource(dmg, source, null, origin, type, false, true, 1f);
+	}
+
+	private int armorDamageReduction() {
+		return Math.round(drRoll() * AscensionChallenge.statModifier(this));
 	}
 
 	private float bullyDamageMultiplier(Char attacker) {
@@ -954,48 +929,55 @@ public abstract class Char extends Actor {
 		return 1f + modifier;
 	}
 
-	private int damageWithSource(int dmg, Object source, Char attacker, Object origin, boolean physical,
-								 boolean spellDamage, float bullyMultiplier) {
-		if (dmg >= 0 && attacker != null && (spellDamage ? attacker.blocksDamageDomain(physical, true)
-				: attacker.blocksDomainDamage(origin, physical))) return dmg;
-		if (dmg > 0 && bullyMultiplier != 1f) dmg = Math.round(dmg * bullyMultiplier);
+	private int damageWithSource(int dmg, Object source, Char attacker, Object origin, DamageType type,
+								 boolean spellDamage, boolean resistanceAndArmorApplied, float bullyMultiplier) {
+		if (dmg < 0 || (attacker != null && attacker.blocksDamageDomain(type))) return 0;
+		if (dmg > 0 && !resistanceAndArmorApplied) {
+			float resistance = damageResistance(type, damageSourceClass(source));
+			if (resistance > 0f && spellDamage && attacker != this) {
+				resistance = Math.max(0f, resistance - RingOfSpellpower.magicPenetration(attacker));
+			}
+			dmg = Math.round(dmg * (1f - resistance));
+			if (dmg > 0 && type == DamageType.PHYSICAL) {
+				int armor = armorDamageReduction();
+				if (source instanceof Skeleton) armor += armorDamageReduction();
+				dmg = Math.max(0, dmg - armor);
+			}
+		}
+		if (dmg > 0 && type != DamageType.TRUE && bullyMultiplier != 1f) dmg = Math.round(dmg * bullyMultiplier);
 		Char previousActor = domainDamageActor;
 		Object previousOrigin = domainDamageOrigin;
-		boolean previousPhysical = domainPhysicalDamage;
-		boolean previousSpellDamage = domainSpellDamage;
+		Object previousSource = activeDamageSource;
+		DamageType previousType = activeDamageType;
 		domainDamageActor = attacker;
 		domainDamageOrigin = origin;
-		domainPhysicalDamage = physical;
-		domainSpellDamage = spellDamage;
+		activeDamageSource = source;
+		activeDamageType = type;
 		try {
-			damage(dmg, source);
+			receiveDamage(dmg, source);
 		} finally {
 			domainDamageActor = previousActor;
 			domainDamageOrigin = previousOrigin;
-			domainPhysicalDamage = previousPhysical;
-			domainSpellDamage = previousSpellDamage;
+			activeDamageSource = previousSource;
+			activeDamageType = previousType;
 		}
 		return dmg;
 	}
 
-	private int resolveGrimDamage(Char attacker) {
+	private void resolveGrimDamage(Char attacker) {
 		Grim.GrimTracker grim = attacker.buff(Grim.GrimTracker.class);
-		if (HP <= 0 || grim == null || attacker.blocksDomainDamage(Grim.class, false)
-				|| isInvulnerable(Grim.class)) return 0;
-		float effectiveness = magicDamageMultiplier(Grim.class, RingOfSpellpower.magicPenetration(attacker));
-		if (effectiveness <= 0) return 0;
+		if (HP <= 0 || grim == null || attacker.blocksDamageDomain(DamageType.MAGIC)
+				|| isInvulnerable(Grim.class)) return;
+		float effectiveness = magicDamageMultiplier(Grim.class);
+		if (effectiveness <= 0) return;
 		float chance = grim.maxChance * (float) Math.pow((HT - HP) / (float) HT, 2);
-		if (Random.Float() >= chance) return 0;
-		int damage = Math.round(RingOfSpellpower.scaleEffect(attacker, HP) * effectiveness);
-		if (isImmune(Grim.class)) damage = reduceChampionDamage(damage);
-		damage = Petrification.onDamage(this, damage);
-		HP -= damage;
+		if (Random.Float() >= chance) return;
+		damage(HP, Grim.class, attacker);
 		if (sprite != null) sprite.emitter().burst(ShadowParticle.UP, 5);
 		if (!isAlive() && grim.qualifiesForBadge) Badges.validateGrimWeapon();
-		return damage;
 	}
 
-	public void damage( int dmg, Object src ) {
+	protected void receiveDamage(int dmg, Object src) {
 
 		if (!isAlive() || dmg < 0) {
 			return;
@@ -1012,42 +994,20 @@ public abstract class Char extends Actor {
 		}
 
 		Class<?> srcClass = damageSourceClass(src);
+		DamageType type = damageType(src);
+		boolean trueDamage = type == DamageType.TRUE;
 		if(isInvulnerable(srcClass)){
 			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 			return;
 		}
 
-		if (!(src instanceof LifeLink || src instanceof Hunger) && buff(LifeLink.class) != null){
-			HashSet<LifeLink> links = buffs(LifeLink.class);
-			for (LifeLink link : links.toArray(new LifeLink[0])){
-				if (Actor.findById(link.object) == null){
-					links.remove(link);
-					link.detach();
-				}
-			}
-			dmg = (int)Math.ceil(dmg / (float)(links.size()+1));
-			for (LifeLink link : links){
-				Char ch = (Char)Actor.findById(link.object);
-				if (ch != null) {
-					ch.damageWithSource(dmg, link, domainDamageActor,
-							domainDamageOrigin != null ? domainDamageOrigin : src, domainPhysicalDamage, false, 1f);
-					if (!ch.isAlive()) {
-						link.detach();
-						if (ch == Dungeon.hero){
-							Badges.validateDeathFromFriendlyMagic();
-							Dungeon.fail(src);
-							GLog.n( Messages.get(LifeLink.class, "ondeath") );
-						}
-					}
-				}
-			}
-		}
+		if (!trueDamage) dmg = shareLifeLinkDamage(dmg, src, type);
 
 		//temporarily assign to a float to avoid rounding a bunch
 		float damage = dmg;
 
 		//if dmg is from a character we already reduced it in Char.attack
-		if (sourceAttacker == null) {
+		if (!trueDamage && sourceAttacker == null) {
 			if (Dungeon.hero.alignment == alignment
 					&& Dungeon.hero.buff(AuraOfProtection.AuraBuff.class) != null
 					&& (Dungeon.level.distance(pos, Dungeon.hero.pos) <= 2 || buff(LifeLinkSpell.LifeLinkSpellBuff.class) != null)) {
@@ -1055,7 +1015,7 @@ public abstract class Char extends Actor {
 			}
 		}
 
-		if (buff(PowerOfMany.PowerBuff.class) != null){
+		if (!trueDamage && buff(PowerOfMany.PowerBuff.class) != null){
 			if (buff(LifeLinkSpell.LifeLinkSpellBuff.class) != null){
 				damage *= 0.70f - 0.05f*Dungeon.hero.pointsInTalent(Talent.LIFE_LINK);
 			} else {
@@ -1081,10 +1041,10 @@ public abstract class Char extends Actor {
 		if (this.buff(MagicalSleep.class) != null){
 			Buff.detach(this, MagicalSleep.class);
 		}
-		if (this.buff(Doom.class) != null && !isImmune(Doom.class)){
+		if (!trueDamage && this.buff(Doom.class) != null && !isImmune(Doom.class)){
 			damage *= 1.67f;
 		}
-		if (alignment != Alignment.ALLY && this.buff(DeathMark.DeathMarkTracker.class) != null){
+		if (!trueDamage && alignment != Alignment.ALLY && this.buff(DeathMark.DeathMarkTracker.class) != null){
 			damage *= 1.25f;
 		}
 
@@ -1106,43 +1066,22 @@ public abstract class Char extends Actor {
 			sourceAttacker.buff(Vorpal.VorpalTracker.class).detach();
 		}
 
-		boolean spellDamage = domainSpellDamage && domainDamageOrigin == src;
-		boolean magic = spellDamage || AntiMagic.RESISTS.contains(srcClass);
-		if (magic) {
-			float penetration = spellDamage && domainDamageActor != this
-					? RingOfSpellpower.magicPenetration(domainDamageActor) : 0f;
-			damage *= magicDamageMultiplier(srcClass, penetration);
-		} else if (isImmune(srcClass)) {
-			damage = 0;
-		} else {
-			damage *= resist( srcClass );
-		}
+		Class<?> resistanceSource = activeDamageSource == src && domainDamageOrigin != null
+				? damageSourceClass(domainDamageOrigin) : srcClass;
+		dmg = applyDamageReduction(damage, resistanceSource, type);
 
-		dmg = Math.round(damage);
-
-		dmg = reduceChampionDamage(dmg);
+		if (!trueDamage) dmg = incomingDamageProc(dmg, src);
 		
-		if (magic){
-			dmg -= Math.round(AntiMagic.drRoll(this, glyphLevel(AntiMagic.class)) * AscensionChallenge.statModifier(this));
-			if (buff(ArcaneArmor.class) != null) {
-				dmg -= Random.NormalIntRange(0, buff(ArcaneArmor.class).level());
-			}
-			if (dmg < 0) dmg = 0;
-		}
-
-		dmg = incomingDamageProc(dmg, src);
-		
-		if (buff( Paralysis.class ) != null) {
-			buff( Paralysis.class ).processDamage(dmg);
-		}
+		Paralysis paralysis = buff(Paralysis.class);
+		if (paralysis != null) paralysis.processDamage(dmg);
 
 		BrokenSeal.WarriorShield shield = buff(BrokenSeal.WarriorShield.class);
-		if (shield != null && shield.blockEnemyAttack(dmg, src)) {
+		if (!trueDamage && shield != null && shield.blockEnemyAttack(dmg, src)) {
 			if (sprite != null) sprite.showStatusWithIcon(CharSprite.POSITIVE,
 					Integer.toString(shield.maxShield()), FloatingText.SHIELDING);
 			return;
 		}
-		if (!(src instanceof Hunger)
+		if (!trueDamage && !(src instanceof Hunger)
 				&& dmg > 0
 				//either HP is already half or below (ignoring shield)
 				// or the hit will reduce it to half or below
@@ -1174,7 +1113,7 @@ public abstract class Char extends Actor {
 		}
 		//交叉火力：连段期间，除英雄外的任何单位对敌方造成的伤害按其攻击前已有的层数递增（每层+100%/+200%），
 		//即首次该类攻击获得1层加成（英雄攻击那层），此后每次递增1层
-		if (dmg > 0
+		if (!trueDamage && dmg > 0
 				&& this != Dungeon.hero
 				&& alignment == Alignment.ENEMY
 				&& sourceAttacker != null && sourceAttacker != Dungeon.hero && sourceAttacker != this
@@ -1185,19 +1124,13 @@ public abstract class Char extends Actor {
 			}
 		}
 
-		dmg = Petrification.onDamage(this, dmg);
+		if (!trueDamage) dmg = Petrification.onDamage(this, dmg);
 
 		int shielded = dmg;
-		dmg = ShieldBuff.processDamage(this, dmg, src);
+		if (!trueDamage) dmg = ShieldBuff.processDamage(this, dmg, src);
 		shielded -= dmg;
-		if (this instanceof Hero && ((Hero) this).heroClass == HeroClass.CLERIC
-				&& Berserk.isEnemyDamageSource(src)) {
-			dmg = (int) (dmg * 115L / 100L);
-		}
 
 		HP -= dmg;
-
-		if (sourceAttacker != null) dmg += resolveGrimDamage(sourceAttacker);
 
 		if (sourceAttacker != null && sourceAttacker.buff(Kinetic.KineticTracker.class) != null){
 			int dmgToAdd = 0;
@@ -1215,53 +1148,7 @@ public abstract class Char extends Actor {
 			sourceAttacker.buff(Kinetic.KineticTracker.class).detach();
 		}
 		
-		if (sprite != null) {
-			//defaults to normal damage icon if no other ones apply
-			int                                                         icon = FloatingText.PHYS_DMG;
-			if (NO_ARMOR_PHYSICAL_SOURCES.contains(srcClass))            icon = FloatingText.PHYS_DMG_NO_BLOCK;
-			if (magic)                                                 icon = FloatingText.MAGIC_DMG;
-			if (src instanceof Pickaxe)                                 icon = FloatingText.PICK_DMG;
-
-			//special case for sniper when using ranged attacks
-			if (src == Dungeon.hero
-					&& Dungeon.hero.subClass == HeroSubClass.SNIPER
-					&& !Dungeon.level.adjacent(Dungeon.hero.pos, pos)
-					&& Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon){
-				icon = FloatingText.PHYS_DMG_NO_BLOCK;
-			}
-
-			//special case for monk using unarmed abilities
-			if (src == Dungeon.hero
-					&& Dungeon.hero.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null
-					&& (Dungeon.hero.buff(MonkEnergy.MonkAbility.FlurryStrikeTracker.class) == null
-						|| Dungeon.hero.buff(MonkEnergy.MonkAbility.FlurryEmpowerTracker.class) != null)){
-				icon = FloatingText.PHYS_DMG_NO_BLOCK;
-			}
-
-			if (src instanceof Hunger)                                  icon = FloatingText.HUNGER;
-			if (src instanceof Burning)                                 icon = FloatingText.BURNING;
-			if (src instanceof Chill || src instanceof Frost)           icon = FloatingText.FROST;
-			if (src instanceof GeyserTrap || src instanceof StormCloud) icon = FloatingText.WATER;
-			if (src instanceof Burning)                                 icon = FloatingText.BURNING;
-			if (src instanceof Electricity)                             icon = FloatingText.SHOCKING;
-			if (src instanceof WaterVapor)                               icon = FloatingText.STEAM;
-			if (src instanceof Bleeding)                                icon = FloatingText.BLEEDING;
-			if (src instanceof ToxicGas)                                icon = FloatingText.TOXIC;
-			if (src instanceof Corrosion)                               icon = FloatingText.CORROSION;
-			if (src instanceof Poison)                                  icon = FloatingText.POISON;
-			if (src instanceof Ooze)                                    icon = FloatingText.OOZE;
-			if (src instanceof Viscosity.DeferedDamage)                 icon = FloatingText.DEFERRED;
-			if (src instanceof Corruption)                              icon = FloatingText.CORRUPTION;
-			if (src instanceof AscensionChallenge)                      icon = FloatingText.AMULET;
-
-			if ((icon == FloatingText.PHYS_DMG || icon == FloatingText.PHYS_DMG_NO_BLOCK) && hitMissIcon != -1){
-				if (icon == FloatingText.PHYS_DMG_NO_BLOCK) hitMissIcon += 18; //extra row
-				icon = hitMissIcon;
-			}
-			hitMissIcon = -1;
-
-			sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(dmg + shielded), icon);
-		}
+		if (sprite != null) showDamage(dmg + shielded, src, type);
 
 		if (HP < 0) HP = 0;
 		if (shield != null) shield.onHealthLost(Math.max(0, healthBeforeHit - HP));
@@ -1272,6 +1159,8 @@ public abstract class Char extends Actor {
 			DeathMark.processFearTheReaper(this);
 		}
 
+		if (isAlive() && sourceAttacker != null) resolveGrimDamage(sourceAttacker);
+
 		//野蛮寄生：宿主被角色攻击后，结算寄生种子的效果
 		if (isAlive() && charAttacked){
 			Talent.SavageParasitism parasite = buff(Talent.SavageParasitism.class);
@@ -1281,48 +1170,98 @@ public abstract class Char extends Actor {
 		}
 	}
 
-	//these are misc. sources of physical damage which do not apply armor, they get a different icon
-	private static HashSet<Class> NO_ARMOR_PHYSICAL_SOURCES = new HashSet<>();
-	{
-		NO_ARMOR_PHYSICAL_SOURCES.add(CrystalSpire.SpireSpike.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(GnollGeomancer.Boulder.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(GnollGeomancer.GnollRockFall.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(GnollRockfallTrap.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(DwarfKing.KingDamager.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(DwarfKing.Summoning.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(LifeLink.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(Chasm.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(WandOfBlastWave.Knockback.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(Heap.class); //damage from wraiths attempting to spawn from heaps
-		NO_ARMOR_PHYSICAL_SOURCES.add(Necromancer.SummoningBlockDamage.class);
-		NO_ARMOR_PHYSICAL_SOURCES.add(DriedRose.GhostHero.NoRoseDamage.class);
+	private int shareLifeLinkDamage(int dmg, Object src, DamageType type) {
+		if (src instanceof LifeLink || src instanceof Hunger || buff(LifeLink.class) == null) return dmg;
+
+		HashSet<LifeLink> links = buffs(LifeLink.class);
+		for (LifeLink link : links.toArray(new LifeLink[0])){
+			if (Actor.findById(link.object) == null){
+				links.remove(link);
+				link.detach();
+			}
+		}
+		dmg = (int)Math.ceil(dmg / (float)(links.size()+1));
+		for (LifeLink link : links){
+			Char ch = (Char)Actor.findById(link.object);
+			if (ch != null) {
+				ch.damageWithSource(dmg, link, domainDamageActor,
+						domainDamageOrigin != null ? domainDamageOrigin : src, type, false, true, 1f);
+				if (!ch.isAlive()) {
+					link.detach();
+					if (ch == Dungeon.hero){
+						Badges.validateDeathFromFriendlyMagic();
+						Dungeon.fail(src);
+						GLog.n( Messages.get(LifeLink.class, "ondeath") );
+					}
+				}
+			}
+		}
+		return dmg;
 	}
-	
+
+	protected final int damageAfterSourceReduction(int damage, Object source) {
+		return Math.round(damage * damageReductionMultiplier(damageSourceClass(source), damageType(source)));
+	}
+
+	private int applyDamageReduction(float damage, Class<?> source, DamageType type) {
+		if (type == DamageType.TRUE) return Math.round(damage);
+		float multiplier = damageReductionMultiplier(source, type);
+		int dmg = reduceChampionDamage(Math.round(damage * multiplier));
+		if (type.isMagical()) {
+			dmg -= Math.round(AntiMagic.drRoll(this, glyphLevel(AntiMagic.class)) * AscensionChallenge.statModifier(this));
+			ArcaneArmor armor = buff(ArcaneArmor.class);
+			if (armor != null) dmg -= Random.NormalIntRange(0, armor.level());
+			dmg = Math.max(0, dmg);
+		}
+		return dmg;
+	}
+
+	private float damageReductionMultiplier(Class<?> source, DamageType type) {
+		if (type == DamageType.TRUE) return 1f;
+		if (type.isMagical()) return magicDamageMultiplier(source, type);
+		if (isImmune(source)) return 0f;
+		if (type == DamageType.BLEEDING || type == DamageType.SPECIAL) return 1f;
+		return sourceDamageMultiplier(source);
+	}
+
+	private void showDamage(int amount, Object src, DamageType type) {
+		int icon = type.icon;
+		if (src instanceof Pickaxe && type == DamageType.PHYSICAL) icon = FloatingText.PICK_DMG;
+		if (src instanceof Hunger) icon = FloatingText.HUNGER;
+		if (src instanceof GeyserTrap || src instanceof StormCloud) icon = FloatingText.WATER;
+		if (src instanceof WaterVapor) icon = FloatingText.STEAM;
+		if (src instanceof ToxicGas) icon = FloatingText.TOXIC;
+		if (src instanceof Ooze) icon = FloatingText.OOZE;
+		if (src instanceof Viscosity.DeferedDamage) icon = FloatingText.DEFERRED;
+		if (src instanceof Corruption) icon = FloatingText.CORRUPTION;
+		if (src instanceof AscensionChallenge) icon = FloatingText.AMULET;
+
+		if ((icon == FloatingText.PHYS_DMG || icon == FloatingText.PHYS_DMG_NO_BLOCK) && hitMissIcon != -1){
+			if (icon == FloatingText.PHYS_DMG_NO_BLOCK) hitMissIcon += 18; //extra row
+			icon = hitMissIcon;
+		}
+		hitMissIcon = -1;
+
+		sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(amount), icon);
+	}
+
 	public void destroy() {
 		HP = 0;
 		Actor.remove( this );
 
 		for (Char ch : Actor.chars().toArray(new Char[0])){
-			if (ch.buff(Charm.class) != null && ch.buff(Charm.class).object == id()){
-				ch.buff(Charm.class).detach();
-			}
-			if (ch.buff(Dread.class) != null && ch.buff(Dread.class).object == id()){
-				ch.buff(Dread.class).detach();
-			}
-			if (ch.buff(Terror.class) != null && ch.buff(Terror.class).object == id()){
-				ch.buff(Terror.class).detach();
-			}
-			if (ch.buff(SnipersMark.class) != null && ch.buff(SnipersMark.class).object == id()){
-				ch.buff(SnipersMark.class).detach();
-			}
-			if (ch.buff(Talent.FollowupStrikeTracker.class) != null
-					&& ch.buff(Talent.FollowupStrikeTracker.class).object == id()){
-				ch.buff(Talent.FollowupStrikeTracker.class).detach();
-			}
-			if (ch.buff(Talent.DeadlyFollowupTracker.class) != null
-					&& ch.buff(Talent.DeadlyFollowupTracker.class).object == id()){
-				ch.buff(Talent.DeadlyFollowupTracker.class).detach();
-			}
+			Charm charm = ch.buff(Charm.class);
+			if (charm != null && charm.object == id()) charm.detach();
+			Dread dread = ch.buff(Dread.class);
+			if (dread != null && dread.object == id()) dread.detach();
+			Terror terror = ch.buff(Terror.class);
+			if (terror != null && terror.object == id()) terror.detach();
+			SnipersMark mark = ch.buff(SnipersMark.class);
+			if (mark != null && mark.object == id()) mark.detach();
+			Talent.FollowupStrikeTracker followup = ch.buff(Talent.FollowupStrikeTracker.class);
+			if (followup != null && followup.object == id()) followup.detach();
+			Talent.DeadlyFollowupTracker deadlyFollowup = ch.buff(Talent.DeadlyFollowupTracker.class);
+			if (deadlyFollowup != null && deadlyFollowup.object == id()) deadlyFollowup.detach();
 		}
 	}
 	
@@ -1586,9 +1525,13 @@ public abstract class Char extends Actor {
 	//returns percent effectiveness after resistances
 	//TODO currently resistances reduce effectiveness by a static 50%, and do not stack.
 	public float resist( Class effect ){
+		return statusResistance(effect) * RingOfElements.resist(this, effect);
+	}
+
+	private float statusResistance(Class<?> effect) {
 		HashSet<Class> resists = new HashSet<>(resistances);
 		for (Property p : properties()){
-			resists.addAll(p.resistances());
+			resists.addAll(p.resistances);
 		}
 		for (Buff b : buffs()){
 			resists.addAll(b.resistances());
@@ -1600,41 +1543,69 @@ public abstract class Char extends Actor {
 				result *= 0.5f;
 			}
 		}
-		return result * RingOfElements.resist(this, effect);
+		return result;
 	}
 
 	protected final HashSet<Class> immunities = new HashSet<>();
 	
-	public boolean isImmune(Class effect ){
-		return isImmune(effect, true);
-	}
-
-	private boolean isImmune(Class effect, boolean includeMagicImmunity) {
-		HashSet<Class> immunes = new HashSet<>(immunities);
-		for (Property p : properties()){
-			immunes.addAll(p.immunities());
+	public boolean isImmune(Class effect) {
+		// 暗影分身每次查询免疫时都会掷骰判定是否继承刻印。
+		if (glyphLevel(Brimstone.class) >= 0 && Burning.class.isAssignableFrom(effect)) return true;
+		if (matchesImmunity(immunities, effect)) return true;
+		for (Property p : properties()) {
+			if (matchesImmunity(p.immunities, effect)) return true;
 		}
-		for (Buff b : buffs()){
-			if (!includeMagicImmunity && (b instanceof ChampionEnemy.AntiMagic || b instanceof MagicImmune)) continue;
-			immunes.addAll(b.immunities());
-		}
-		if (glyphLevel(Brimstone.class) >= 0){
-			immunes.add(Burning.class);
-		}
-		
-		for (Class c : immunes){
-			if (c.isAssignableFrom(effect)){
-				return true;
-			}
+		for (Buff b : buffs()) {
+			if (matchesImmunity(b.immunities(), effect)) return true;
 		}
 		return false;
 	}
 
-	public final float magicDamageMultiplier(Class<?> effect, float penetration) {
+	private static boolean matchesImmunity(HashSet<Class> immunities, Class<?> effect) {
+		for (Class<?> immunity : immunities) {
+			if (immunity.isAssignableFrom(effect)) return true;
+		}
+		return false;
+	}
+
+	public final float magicDamageMultiplier(Class<?> effect) {
+		DamageType type = DamageType.ofSource(effect, true);
+		return (1f - damageResistance(type, effect)) * damageReductionMultiplier(effect, type);
+	}
+
+	private float magicDamageMultiplier(Class<?> effect, DamageType type) {
 		boolean magicImmune = buff(ChampionEnemy.AntiMagic.class) != null || buff(MagicImmune.class) != null;
-		if (magicImmune ? isImmune(effect, false) : isImmune(effect)) return 0f;
-		float multiplier = magicImmune ? 0f : resist(effect) * magicDamageTakenFactor();
-		return multiplier < 1f ? Math.min(1f, multiplier + penetration) : multiplier;
+		if (isImmune(effect)) return 0f;
+		float multiplier = magicImmune ? 0f : sourceDamageMultiplier(effect);
+		if (type == DamageType.MAGIC) multiplier *= magicDamageTakenFactor();
+		return multiplier;
+	}
+
+	protected float sourceDamageMultiplier(Class<?> source) {
+		if (hasProp(this, Property.BOSS) && (source == Grim.class || source == GrimTrap.class
+				|| source == ScrollOfRetribution.class || source == ScrollOfPsionicBlast.class)) return 0.5f;
+		return 1f;
+	}
+
+	protected float damageResistance(DamageType type, Class<?> source) {
+		DamageType affinity = type == DamageType.ARMOR_PIERCING_PHYSICAL ? DamageType.PHYSICAL : type;
+		float resistance = damageResistance(affinity);
+		for (Property property : properties()) {
+			float value = property.damageResistance(affinity);
+			if (Math.abs(value) > Math.abs(resistance) || (Math.abs(value) == Math.abs(resistance) && value > resistance)) {
+				resistance = value;
+			}
+		}
+		if (affinity.isMagical()) {
+			// Keep the ring's multiplier when combined with a natural resistance or weakness.
+			resistance = 1f - (1f - resistance) * RingOfElements.damageMultiplier(this);
+		}
+		return resistance;
+	}
+
+	// Resistance defined by the character, before shared properties and equipment are applied.
+	protected float damageResistance(DamageType type) {
+		return 0f;
 	}
 
 	protected float magicDamageTakenFactor() {
@@ -1667,7 +1638,7 @@ public abstract class Char extends Actor {
 	}
 
 	public enum Property{
-		BOSS ( new HashSet<Class>( Arrays.asList(Grim.class, GrimTrap.class, ScrollOfRetribution.class, ScrollOfPsionicBlast.class)),
+		BOSS ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(AllyBuff.class, Dread.class) )),
 		MINIBOSS ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(AllyBuff.class, Dread.class) )),
@@ -1676,15 +1647,10 @@ public abstract class Char extends Actor {
 		DEMONIC,
 		INORGANIC ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Bleeding.class, ToxicGas.class, Poison.class, Petrification.class) )),
-		FIERY ( new HashSet<Class>( Arrays.asList(WandOfFireblast.class, Elemental.FireElemental.class)),
-				new HashSet<Class>( Arrays.asList(Burning.class, Blazing.class, WaterVapor.class))),
-		ICY ( new HashSet<Class>( Arrays.asList(WandOfFrost.class, Elemental.FrostElemental.class)),
-				new HashSet<Class>( Arrays.asList(Frost.class, Chill.class))),
-		ACIDIC ( new HashSet<Class>( Arrays.asList(Corrosion.class)),
-				new HashSet<Class>( Arrays.asList(Ooze.class))),
-		ELECTRIC ( new HashSet<Class>( Arrays.asList(WandOfLightning.class, Shocking.class, Potential.class,
-										Electricity.class, ShockingDart.class, Elemental.ShockElemental.class, Skyfall.class )),
-				new HashSet<Class>()),
+		FIERY ( new HashSet<Class>(), new HashSet<Class>(Arrays.asList(Burning.class))),
+		ICY ( new HashSet<Class>(), new HashSet<Class>(Arrays.asList(Frost.class, Chill.class))),
+		ACIDIC ( new HashSet<Class>(), new HashSet<Class>(Arrays.asList(Ooze.class))),
+		ELECTRIC,
 		LARGE,
 		IMMOVABLE ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Vertigo.class) )),
@@ -1695,6 +1661,26 @@ public abstract class Char extends Actor {
 		STATIC( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(AllyBuff.class, Dread.class, Terror.class, Amok.class, Charm.class, Sleep.class,
 									Paralysis.class, Frost.class, Chill.class, Slow.class, Speed.class) ));
+
+		private float damageResistance(DamageType type) {
+			switch (this) {
+				case UNDEAD:
+				case DEMONIC:
+					return type == DamageType.LIGHT ? -1f : 0f;
+				case FIERY:
+					return type == DamageType.FIRE ? 1f : type == DamageType.ICE ? -1f : 0f;
+				case ICY:
+					return type == DamageType.ICE ? 1f : type == DamageType.FIRE ? -1f : 0f;
+				case ACIDIC:
+					return type == DamageType.ACID ? 0.5f : 0f;
+				case ELECTRIC:
+					return type == DamageType.ELECTRIC ? 0.5f : 0f;
+				case INORGANIC:
+					return type == DamageType.POISON ? 1f : 0f;
+				default:
+					return 0f;
+			}
+		}
 
 		private HashSet<Class> resistances;
 		private HashSet<Class> immunities;

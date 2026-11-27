@@ -259,13 +259,13 @@ public class Goo extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	protected void receiveDamage(int dmg, Object src) {
 		if (!BossHealthBar.isAssigned(Goo.this)){
 			BossHealthBar.assignBoss( this );
 			Dungeon.level.seal();
 		}
 		boolean bleeding = (HP*2 <= HT);
-		super.damage(dmg, src);
+		super.receiveDamage(dmg, src);
 		if ((HP*2 <= HT) && !bleeding){
 			BossHealthBar.bleed(Goo.this, true);
 			sprite.showStatus(CharSprite.WARNING, Messages.get(this, "enraged"));

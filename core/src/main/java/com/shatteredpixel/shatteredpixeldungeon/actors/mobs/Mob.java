@@ -970,7 +970,7 @@ public abstract class Mob extends Char {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	protected void receiveDamage(int dmg, Object src) {
 
 		if (!isInvulnerable(damageSourceClass(src))) {
 			if (state == SLEEPING) {
@@ -993,7 +993,7 @@ public abstract class Mob extends Char {
 			}
 		}
 		
-		super.damage( dmg, src );
+		super.receiveDamage( dmg, src );
 	}
 	
 	

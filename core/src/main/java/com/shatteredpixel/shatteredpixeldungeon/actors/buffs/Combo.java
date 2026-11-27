@@ -401,13 +401,12 @@ public class Combo extends Buff implements ActionIndicator.Action {
 								&& PathFinder.distance[ch.pos] < Integer.MAX_VALUE) {
 							int aoeHit = Math.round(target.damageRoll() * 0.25f * count);
 							aoeHit /= 2;
-							aoeHit -= ch.drRoll();
 							if (ch.buff(Vulnerable.class) != null) aoeHit *= 1.33f;
 							if (ch instanceof DwarfKing){
 								//change damage type for DK so that crush AOE doesn't count for DK's challenge badge
-								ch.damagePhysical(aoeHit, this, hero);
+								ch.damage(aoeHit, this, hero);
 							} else {
-								ch.damagePhysical(aoeHit, target, hero);
+								ch.damage(aoeHit, target, hero);
 							}
 							ch.sprite.bloodBurstA(target.sprite.center(), aoeHit);
 							ch.sprite.flash();

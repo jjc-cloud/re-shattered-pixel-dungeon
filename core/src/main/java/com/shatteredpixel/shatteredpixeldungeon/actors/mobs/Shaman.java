@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
@@ -54,6 +55,11 @@ public abstract class Shaman extends Mob {
 		lootChance = 0.03f; //initially, see lootChance()
 	}
 	
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.MAGIC ? 0.25f : type == DamageType.PHYSICAL ? -0.20f : 0f;
+	}
+
 	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange( 5, 10 );
@@ -124,7 +130,7 @@ public abstract class Shaman extends Mob {
 			
 			int dmg = Random.NormalIntRange( 6, 15 );
 			dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
-			enemy.damage( dmg, new EarthenBolt() , Shaman.this);
+			enemy.damageMagic( dmg, new EarthenBolt() , Shaman.this);
 			
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Badges.validateDeathFromEnemyMagic();

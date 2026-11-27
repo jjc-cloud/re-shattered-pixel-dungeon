@@ -24,9 +24,9 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -64,12 +64,12 @@ public class RotLasher extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		if (src instanceof Burning) {
+	protected void receiveDamage(int dmg, Object src) {
+		if (dmg > 0 && damageType(src) == DamageType.FIRE && !isInvulnerable(damageSourceClass(src))) {
 			destroy();
 			sprite.die();
 		} else {
-			super.damage(dmg, src);
+			super.receiveDamage(dmg, src);
 		}
 	}
 
@@ -129,5 +129,10 @@ public class RotLasher extends Mob {
 			spend(TICK);
 			return super.noticeEnemy();
 		}
+	}
+
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.POISON ? 1f : super.damageResistance(type);
 	}
 }

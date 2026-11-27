@@ -204,7 +204,7 @@ public abstract class ChampionEnemy extends Buff {
 		}
 
 		{
-			immunities.addAll(com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic.RESISTS);
+			immunities.addAll(com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic.STATUS_IMMUNITIES);
 		}
 
 	}

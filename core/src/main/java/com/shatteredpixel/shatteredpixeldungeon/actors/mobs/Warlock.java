@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
@@ -59,6 +60,11 @@ public class Warlock extends Mob {
 		properties.add(Property.UNDEAD);
 	}
 	
+	@Override
+	protected float damageResistance(DamageType type) {
+		return type == DamageType.MAGIC ? 0.25f : type == DamageType.PHYSICAL ? -0.20f : 0f;
+	}
+
 	@Override
 	public int damageRoll() {
 		return Random.NormalIntRange( 12, 18 );
@@ -117,7 +123,7 @@ public class Warlock extends Mob {
 			int dmg = Random.NormalIntRange( 12, 18 );
 			dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
 
-			enemy.damage( dmg, new DarkBolt() , Warlock.this);
+			enemy.damageMagic( dmg, new DarkBolt() , Warlock.this);
 			
 			if (enemy == Dungeon.hero && !enemy.isAlive()) {
 				Badges.validateDeathFromEnemyMagic();

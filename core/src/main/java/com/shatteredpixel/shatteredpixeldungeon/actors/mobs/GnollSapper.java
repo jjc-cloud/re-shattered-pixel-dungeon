@@ -105,8 +105,8 @@ public class GnollSapper extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		super.damage(dmg, src);
+	protected void receiveDamage(int dmg, Object src) {
+		super.receiveDamage(dmg, src);
 		abilityCooldown -= dmg/10f;
 	}
 

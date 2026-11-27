@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
@@ -257,6 +258,11 @@ public class WandOfWarding extends Wand {
 		}
 
 		@Override
+		protected float damageResistance(DamageType type) {
+			return tier >= 4 && type == DamageType.MAGIC ? 0.50f : 0f;
+		}
+
+		@Override
 		public String name() {
 			return Messages.get(this, "name_" + tier );
 		}
@@ -388,10 +394,9 @@ public class WandOfWarding extends Wand {
 			spend( 1f );
 
 			//always hits
-			int dmg = scaleSpellEffect(Hero.heroDamageIntRange(2 + wandLevel, 8 + 4 * wandLevel),
-					RingOfSpellpower.powerMultiplier(Dungeon.hero));
+			int dmg = Hero.heroDamageIntRange(2 + wandLevel, 8 + 4 * wandLevel);
 			Char enemy = this.enemy;
-			enemy.damage( dmg, this , this);
+			enemy.damageMagic(dmg, this, Dungeon.hero);
 			if (enemy.isAlive()){
 				Wand.wandProc(enemy, wandLevel, 1);
 			}

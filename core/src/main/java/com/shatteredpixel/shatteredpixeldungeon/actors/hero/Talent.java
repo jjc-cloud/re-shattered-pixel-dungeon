@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.DamageType;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -49,7 +50,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.DivineSense;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.RecallInscription;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Brute;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
@@ -1158,21 +1158,8 @@ public enum Talent {
 
 		//吸取10%的生命生根，可以吸取至死亡
 		int drain = Math.min(Math.round(target.HT * 0.10f), target.HP);
-		if (drain > 0){
-			target.HP -= drain;
-			if (target.sprite != null){
-				target.sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(drain), FloatingText.PHYS_DMG);
-			}
-		}
-		if (!target.isAlive()){
-			for (Buff b : target.buffs(Brute.BruteRage.class)){
-				b.detach();
-			}
-			if (!target.isAlive()){
-				target.die( hero );
-				return true; //目标已被吸干，种子随之消失
-			}
-		}
+		if (drain > 0) target.damage(drain, Talent.SAVAGE_PARASITE, hero, DamageType.SPECIAL);
+		if (!target.isAlive()) return true;
 
 		SavageParasitism parasite = Buff.affect(target, SavageParasitism.class);
 		parasite.seedClass = seed.getClass();
@@ -1241,8 +1228,7 @@ public enum Talent {
 	private static void executeTarget( Hero hero, Char target ){
 		hero.buff(PerfectExecutionTracker.class).detach();
 
-		int dmg = Math.round(target.HP * target.resist(Grim.class));
-		target.HP = Math.max(0, target.HP - dmg);
+		target.damage(target.HP, Grim.class, hero, DamageType.MAGIC);
 
 		if (target.sprite != null){
 			target.sprite.emitter().burst( ShadowParticle.UP, 5 );
@@ -1250,17 +1236,8 @@ public enum Talent {
 		}
 		GLog.i( Messages.get(Talent.class, "perfect_execution.killed", target.name()) );
 
-		if (!target.isAlive()){
-			for (Buff b : target.buffs(Brute.BruteRage.class)){
-				b.detach();
-			}
-			if (!target.isAlive()){
-				target.die( hero );
-			}
-		} else {
-			//处决后仍未死亡（如boss承受一半死神伤害），只需记录这些没被处决的怪
-			executionSurvivors.add(target.id());
-		}
+		// Track targets that survived execution, including bosses with Grim resistance.
+		if (target.isAlive()) executionSurvivors.add(target.id());
 	}
 
 	//交叉火力的跟进连段：英雄攻击动作做出（无论是否命中）即重置为1层，友方每次攻击敌方单位叠1层；

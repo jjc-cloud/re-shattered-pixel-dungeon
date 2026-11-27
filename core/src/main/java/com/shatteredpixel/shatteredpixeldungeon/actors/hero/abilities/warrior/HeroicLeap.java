@@ -101,10 +101,9 @@ public class HeroicLeap extends ArmorAbility {
 							if (hero.hasTalent(Talent.BODY_SLAM)){
 								int damage = Hero.heroDamageIntRange(hero.pointsInTalent(Talent.BODY_SLAM), 4*hero.pointsInTalent(Talent.BODY_SLAM));
 								damage += Math.round(hero.shielding()*0.25f*hero.pointsInTalent(Talent.BODY_SLAM));
-								damage -= mob.drRoll();
 								com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk rage = hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.class);
 								if (rage != null) damage = Math.round(rage.damageFactor(damage));
-								mob.damagePhysical(damage, hero, hero);
+								mob.damage(damage, hero, hero);
 							}
 							if (mob.pos == hero.pos + i && hero.hasTalent(Talent.IMPACT_WAVE)){
 								Ballistica trajectory = new Ballistica(mob.pos, mob.pos + i, Ballistica.MAGIC_BOLT);
