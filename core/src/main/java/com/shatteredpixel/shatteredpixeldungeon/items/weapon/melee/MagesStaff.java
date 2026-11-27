@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -96,6 +97,7 @@ public class MagesStaff extends MeleeWeapon {
 		this();
 		wand.identify();
 		wand.cursed = false;
+		wand.castSinceImbued = false;
 		this.wand = wand;
 		updateWand(false);
 		wand.curCharges = wand.maxCharges;
@@ -138,6 +140,11 @@ public class MagesStaff extends MeleeWeapon {
 		super.execute(hero, action);
 
 		if (action.equals(AC_IMBUE)) {
+			if (wand != null && !wand.castSinceImbued && hero.heroClass == HeroClass.MAGE
+					&& hero.hasTalent(Talent.WAND_PRESERVATION)) {
+				GLog.w(Messages.get(this, "imbue_requires_cast"));
+				return;
+			}
 
 			curUser = hero;
 			GameScene.selectItem(itemSelector);
@@ -281,6 +288,7 @@ public class MagesStaff extends MeleeWeapon {
 		this.wand = null;
 
 		wand.resinBonus = 0;
+		wand.castSinceImbued = false;
 		wand.updateLevel();
 
 		//syncs the level of the two items.

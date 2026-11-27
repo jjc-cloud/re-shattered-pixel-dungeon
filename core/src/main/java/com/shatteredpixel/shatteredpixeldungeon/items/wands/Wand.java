@@ -98,6 +98,7 @@ public abstract class Wand extends Item implements ChargeItem {
 	protected Charger charger;
 	
 	public boolean curChargeKnown = false;
+	public boolean castSinceImbued;
 	
 	public boolean curseInfusionBonus = false;
 	public int resinBonus = 0;
@@ -633,6 +634,7 @@ public abstract class Wand extends Item implements ChargeItem {
 		}
 		
 		spendCharge(cursed ? 1 : chargesPerCast());
+		castSinceImbued = true;
 
 		//remove magic charge at a higher priority, if we are benefiting from it are and not the
 		//wand that just applied it
@@ -749,6 +751,7 @@ public abstract class Wand extends Item implements ChargeItem {
 	private static final String PARTIALCHARGE       = "partialCharge";
 	private static final String CURSE_INFUSION_BONUS= "curse_infusion_bonus";
 	private static final String RESIN_BONUS         = "resin_bonus";
+	private static final String CAST_SINCE_IMBUED  = "cast_since_imbued";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -760,6 +763,7 @@ public abstract class Wand extends Item implements ChargeItem {
 		bundle.put( PARTIALCHARGE , partialCharge );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( RESIN_BONUS, resinBonus );
+		bundle.put( CAST_SINCE_IMBUED, castSinceImbued );
 	}
 	
 	@Override
@@ -769,6 +773,7 @@ public abstract class Wand extends Item implements ChargeItem {
 		availableUsesToID = bundle.getInt( AVAILABLE_USES );
 		curseInfusionBonus = bundle.getBoolean(CURSE_INFUSION_BONUS);
 		resinBonus = bundle.getInt(RESIN_BONUS);
+		castSinceImbued = bundle.getBoolean(CAST_SINCE_IMBUED);
 
 		updateLevel();
 

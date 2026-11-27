@@ -56,7 +56,7 @@ public class Ballistica {
 	public static final int PASS_DISINTEGRABLE = 16; //ballistica will pass through solid terrain that a disintegration ray would destroy
 	public static final int STOP_PROJECTILE_COVER = 32; //实体投射物受架空设施遮挡，范围传播与角色位移不使用此标记
 	public static final int IGNORE_PROJECTILE_BARRIERS = 64; //非弹道攻击可穿过仅拦截投射物的屏障
-	public static final int IRON_DOOR_CHANCE = 128; //攻击弹道预览允许穿铁门，实际发射复用本发的 roll 结果
+	public static final int IRON_DOOR_CHANCE = 128; //攻击弹道预览允许穿过铁门和金属架构，实际发射复用本发的判定结果
 
 	public static final int PROJECTILE =  	STOP_TARGET	| STOP_CHARS	| STOP_SOLID;
 
@@ -119,7 +119,7 @@ public class Ballistica {
 			evasion = 5 + Dungeon.depth;
 		}
 
-		private synchronized boolean passesIronDoor() {
+		private synchronized boolean passesCover() {
 			if (!rolled && !finished) {
 				passed = Random.Float(accuracy) >= Random.Float(evasion);
 				rolled = true;
@@ -197,14 +197,17 @@ public class Ballistica {
 		while (Dungeon.level.insideMap(cell)) {
 			CellState state = Dungeon.level.cellAt(cell);
 			boolean passBarrier = passProjectileBarriers && state.has(CellContent.PASSES_NON_PROJECTILES);
-			inSourceCover = inSourceCover && state.has(CellContent.OVERHEAD);
+			boolean overhead = state.has(CellContent.OVERHEAD);
+			inSourceCover = inSourceCover && overhead;
 			if (collisionPos == null && cell != sourcePos && !passBarrier
 					&& (stopTerrain || stopProjectileCover)
 					&& (collisionProperties & IRON_DOOR_CHANCE) != 0
-					&& state.has(CellContent.BLOCKS_PROJECTILES)
-					&& Door.at(Dungeon.level, cell) instanceof IronDoor
-					&& !Door.is(Dungeon.level, cell, Door.State.SECRET)) {
-				passBarrier = projectile == null || projectile.passesIronDoor();
+					&& state.has(CellContent.BLOCKS_PROJECTILES)) {
+				boolean outsideOverhead = stopProjectileCover && overhead && !inSourceCover;
+				if (outsideOverhead || (Door.at(Dungeon.level, cell) instanceof IronDoor
+						&& !Door.is(Dungeon.level, cell, Door.State.SECRET))) {
+					passBarrier = projectile == null || projectile.passesCover();
+				}
 			}
 			// 可以从发射点所在的架构内打出去，离开这段后仍会被下一段架构挡住。
 			if (collisionPos == null && cell != sourcePos && stopProjectileCover && !inSourceCover
