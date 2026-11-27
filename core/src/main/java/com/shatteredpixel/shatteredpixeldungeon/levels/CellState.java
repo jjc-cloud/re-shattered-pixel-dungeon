@@ -165,13 +165,20 @@ public class CellState implements Bundlable {
 						|| ground == Terrain.UNLOCKED_EXIT) return false;
 			}
 			CellContent existing = content(content.type());
-			if (existing != null) return false;
 			if (content.type() == Terrain.WATER) {
+				boolean removedTrap = removeTerrain(Terrain.TRAP);
+				removedTrap |= removeTerrain(Terrain.SECRET_TRAP);
+				removedTrap |= removeTerrain(Terrain.INACTIVE_TRAP);
+				if (level != null && level.traps != null && level.traps.remove(cell) != null) {
+					removedTrap = true;
+					changed();
+				}
+				if (existing != null) return removedTrap;
 				removeTerrain(Terrain.EMBERS);
 				removeTerrain(Terrain.GRASS);
 				removeTerrain(Terrain.HIGH_GRASS);
 				removeTerrain(Terrain.FURROWED_GRASS);
-			}
+			} else if (existing != null) return false;
 			if (content.type() == Terrain.COLLAPSE_WALL) {
 				// 掩埋永久填平水与陷阱、压低高草，其他内容继续留在岩壁下。
 				boolean filled = removeTerrain(Terrain.WATER);

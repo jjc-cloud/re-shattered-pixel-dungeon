@@ -79,6 +79,18 @@ public class ReShatteredChanges {
 		changes.addButton(new ChangeButton(ChangeIcons.V061_RING_GARNET, "狂怒戒指",
 				"\n狂怒戒指的强化效果由9.05%提升至12%。"));
 
+		changes = new ChangeInfo("改动", false, null);
+		changes.hardlight(CharSprite.WARNING);
+		changeInfos.add(changes);
+
+		changes.addButton(new ChangeButton(ChangeIcons.V030_MAGE_CLOTH, "法杖回收",
+			"\n现在需要至少施法一次才可进行回收。"));
+		changes.addButton(new ChangeButton(ChangeIcons.V081_MISC, "杂项改动",
+			"-\n金属架构概率穿过投射物。"));
+		changes.addButton(new ChangeButton(ChangeIcons.V061_BUGFIX, "bug修复",
+			"\n-修复水面无法淹没陷阱的问题。"));
+
+
 	}
 
 	public static void add_v0_2_1_Changes(ArrayList<ChangeInfo> changeInfos) {
