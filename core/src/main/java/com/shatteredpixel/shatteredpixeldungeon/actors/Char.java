@@ -529,6 +529,7 @@ public abstract class Char extends Actor {
 			dmg *= 0.67f;
 		}
 
+		// 命中攻击在防御触发前应用目标抗性，随后扣除护甲。转入 damageWithSource 时跳过这两步。
 		float resistanceMultiplier = 1f - enemy.damageResistance(type, damageSourceClass(source));
 		dmg *= resistanceMultiplier;
 
@@ -934,6 +935,7 @@ public abstract class Char extends Actor {
 		if (dmg < 0 || (attacker != null && attacker.blocksDamageDomain(type))) return 0;
 		if (dmg > 0 && !resistanceAndArmorApplied) {
 			float resistance = damageResistance(type, damageSourceClass(source));
+			// 法术穿透按百分点抵消目标的正抗性，最低降至零。自身受伤时保留原抗性。
 			if (resistance > 0f && spellDamage && attacker != this) {
 				resistance = Math.max(0f, resistance - RingOfSpellpower.magicPenetration(attacker));
 			}
@@ -1522,8 +1524,8 @@ public abstract class Char extends Actor {
 	
 	protected final HashSet<Class> resistances = new HashSet<>();
 	
-	//returns percent effectiveness after resistances
-	//TODO currently resistances reduce effectiveness by a static 50%, and do not stack.
+	// 返回状态效果的生效倍率。角色、属性和 Buff 提供的抗性类先去重，
+	// 每个匹配类使倍率减半，最后乘以元素戒指对该效果的倍率。
 	public float resist( Class effect ){
 		return statusResistance(effect) * RingOfElements.resist(this, effect);
 	}
@@ -1587,6 +1589,8 @@ public abstract class Char extends Actor {
 		return 1f;
 	}
 
+	// 返回穿透前的伤害抗性。角色固有值与各 Property 的值取绝对值最大者，同幅度时优先取正值。
+	// 穿甲物理沿用物理抗性。子类可按具体伤害来源覆写结果。
 	protected float damageResistance(DamageType type, Class<?> source) {
 		DamageType affinity = type == DamageType.ARMOR_PIERCING_PHYSICAL ? DamageType.PHYSICAL : type;
 		float resistance = damageResistance(affinity);
@@ -1597,7 +1601,7 @@ public abstract class Char extends Actor {
 			}
 		}
 		if (affinity.isMagical()) {
-			// Keep the ring's multiplier when combined with a natural resistance or weakness.
+			// 元素戒指的倍率乘在抗性或弱点调整后的剩余伤害上，再换算回抗性。
 			resistance = 1f - (1f - resistance) * RingOfElements.damageMultiplier(this);
 		}
 		return resistance;

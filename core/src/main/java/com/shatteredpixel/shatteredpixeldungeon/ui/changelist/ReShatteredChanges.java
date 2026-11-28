@@ -83,10 +83,12 @@ public class ReShatteredChanges {
 		changes.hardlight(CharSprite.WARNING);
 		changeInfos.add(changes);
 
+		changes.addButton(new ChangeButton(ChangeIcons.V23_ARROWS, "抗性与伤害分类",
+			"\n伤害与抗性分类更加清晰，不同单位的抗性有些许差异，赋予英雄不同的初始抗性。"));
 		changes.addButton(new ChangeButton(ChangeIcons.V030_MAGE_CLOTH, "法杖回收",
 			"\n现在需要至少施法一次才可进行回收。"));
 		changes.addButton(new ChangeButton(ChangeIcons.V081_MISC, "杂项改动",
-			"-\n金属架构概率穿过投射物。"));
+			"\n-金属架构概率穿过投射物。\n-珠宝替换概率调整为20%。"));
 		changes.addButton(new ChangeButton(ChangeIcons.V061_BUGFIX, "bug修复",
 			"\n-修复水面无法淹没陷阱的问题。"));
 

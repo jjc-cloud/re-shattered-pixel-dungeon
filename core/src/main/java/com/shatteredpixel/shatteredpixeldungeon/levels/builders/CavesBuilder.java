@@ -8,6 +8,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.CavesPat
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.BlacksmithRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.ShopRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.TrapsRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SuperSecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.CaveRoom;
@@ -15,6 +16,7 @@ import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 /** 按房间实际尺寸分配支路；普通层使用短连接，悬空层使用较长桥面。 */
 public class CavesBuilder extends Builder {
@@ -39,6 +41,7 @@ public class CavesBuilder extends Builder {
             if (room.isEntrance()) entrance = room;
             else if (room.isExit()) exit = room;
             else if (room instanceof ShopRoom) shop = room;
+            else if (room instanceof TrapsRoom && room.maxConnections(Room.ALL) > 1) ordinary.add(room);
             else if (room instanceof SpecialRoom) special.add(room);
             else if (room instanceof BlacksmithRoom || room.maxConnections(Room.ALL) == 1) leaves.add(room);
             else ordinary.add(room);
@@ -50,7 +53,7 @@ public class CavesBuilder extends Builder {
         for (Room room : ordinary) {
             if (!room.setSize()) return null;
             int width = oddSize(room.width(), room.minWidth(), room.maxWidth());
-            int height = oddSize(room.height(), room.minHeight(), room.maxHeight());
+            int height = room instanceof TrapsRoom ? width : oddSize(room.height(), room.minHeight(), room.maxHeight());
             // 外侧房需要与两端楼梯房共墙，七格边长能留出有效入口墙段。
             if (vertical()) height = Math.max(height, Math.min(7, room.maxHeight()));
             else width = Math.max(width, Math.min(7, room.maxWidth()));
@@ -61,6 +64,9 @@ public class CavesBuilder extends Builder {
         ArrayList<ArrayList<Room>> branches = new ArrayList<>();
         for (int i = 0; i < branchCount; i++) branches.add(new ArrayList<>());
         int coreCount = Math.max(2, ordinary.size() - (leaves.isEmpty() ? 1 : 0));
+        if (coreCount < ordinary.size() && ordinary.get(coreCount) instanceof TrapsRoom) {
+            Collections.swap(ordinary, coreCount - 1, coreCount);
+        }
         branches.get(0).add(ordinary.get(0));
         branches.get(branchCount - 1).add(ordinary.get(1));
         // 两侧容纳大房间；内侧只分配横向尺寸能落在楼梯入口墙段内的房间。

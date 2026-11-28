@@ -162,23 +162,30 @@ public final class CaveCollapse implements Hero.Doom {
 			int maximum = (int)Math.floor(area * 0.5f);
 			if (maximum < minimum) continue;
 			boolean[] ground = new boolean[level.length()];
+			boolean[] overhead = new boolean[level.length()];
 			ArrayList<Integer> seeds = new ArrayList<>();
 			for (int y = room.top + 1; y < room.bottom; y++) {
 				for (int x = room.left + 1; x < room.right; x++) {
 					int cell = x + y * level.width();
 					int tile = level.terrainAt(cell);
-					int flags = level.cellAt(cell).flags();
+					CellState state = level.cellAt(cell);
+					int flags = state.flags();
 					if ((flags & (Terrain.PASSABLE | Terrain.AVOID)) == 0
 							|| (flags & (Terrain.SOLID | Terrain.PIT)) != 0
 							|| tile == Terrain.WELL || Door.at(level, cell) != null) continue;
-					if (protectedCells[cell] || contains(cell) || level.plants.get(cell) != null
-							|| level.heaps.get(cell) != null || level.findMob(cell) != null
-							|| level.getTransition(cell) != null) continue;
+					if (protectedCells[cell] || contains(cell) || level.getTransition(cell) != null) continue;
+					boolean coveredByMetal = state.has(CellContent.OVERHEAD);
+					if (!coveredByMetal && (level.plants.get(cell) != null
+							|| level.heaps.get(cell) != null || level.findMob(cell) != null)) continue;
 					boolean doorway = false;
 					for (Room.Door door : room.connected.values()) {
 						if (door != null && level.distance(cell, level.pointToCell(door)) <= 1) doorway = true;
 					}
-					if (!doorway) { ground[cell] = true; seeds.add(cell); }
+					if (!doorway) {
+						ground[cell] = true;
+						overhead[cell] = coveredByMetal;
+						if (!coveredByMetal) seeds.add(cell);
+					}
 				}
 			}
 			if (seeds.size() < minimum) continue;
@@ -190,9 +197,12 @@ public final class CaveCollapse implements Hero.Doom {
 				int seed = Random.element(seeds);
 				frontier.add(seed);
 				queued[seed] = true;
-				while (!frontier.isEmpty() && cells.size() < target) {
+				int exposedCount = 0;
+				while (!frontier.isEmpty() && exposedCount < target) {
 					int cell = frontier.remove(Random.Int(frontier.size()));
 					cells.add(cell);
+					// 架构下方可以连通两侧，落石结算时再应用保护。
+					if (!overhead[cell]) exposedCount++;
 					for (int offset : PathFinder.NEIGHBOURS4) {
 						int next = cell + offset;
 						if (level.insideMap(next) && ground[next] && !queued[next]) {
@@ -201,7 +211,7 @@ public final class CaveCollapse implements Hero.Doom {
 						}
 					}
 				}
-				if (cells.size() != target) continue;
+				if (exposedCount != target) continue;
 				int left = level.width(), right = 0, top = level.height(), bottom = 0;
 				for (int cell : cells) {
 					left = Math.min(left, cell % level.width()); right = Math.max(right, cell % level.width());

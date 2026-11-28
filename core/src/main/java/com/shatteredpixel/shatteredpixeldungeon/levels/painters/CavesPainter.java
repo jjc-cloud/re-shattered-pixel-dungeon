@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.painters;
 
 import com.badlogic.gdx.utils.IntSet;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CaveCollapse;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CellContent;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CellState;
@@ -33,6 +34,8 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.RoomProtection;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.connection.ConnectionRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.TrapsRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.WeakFloorRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SuperSecretRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.BlacksmithRoom;
@@ -167,11 +170,27 @@ public class CavesPainter extends RegularPainter {
 			if (room instanceof SuperSecretRoom) continue;
 			if (room instanceof ConnectionRoom) {
 				// 在现有通路上叠放架构，保留底层地形和相邻房间的墙体。
+				// 桥面跟随相接房间的地面：只有特殊地板房间才铺特殊地板，其余仍是普通地板。
+				boolean specialFloor = false;
+				for (Room neighbour : room.connected.keySet()) {
+					for (int y = neighbour.top + 1; y < neighbour.bottom && !specialFloor; y++) {
+						for (int x = neighbour.left + 1; x < neighbour.right; x++) {
+							if (level.cellAt(x + y * width).ground() == Terrain.EMPTY_SP) {
+								specialFloor = true;
+								break;
+							}
+						}
+					}
+					if (specialFloor) break;
+				}
 				for (int y = room.top + 1; y < room.bottom; y++) {
 					for (int x = room.left + 1; x < room.right; x++) {
 						int cell = x + y * width;
 						CellState state = level.cellAt(cell);
-						if (state.canPlace(metal)) state.place(Terrain.REGION_DECO);
+						if (state.canPlace(metal)) {
+							if (specialFloor) state.setGround(Terrain.EMPTY_SP);
+							state.place(Terrain.REGION_DECO);
+						}
 					}
 				}
 			}
@@ -198,6 +217,8 @@ public class CavesPainter extends RegularPainter {
 						if (paintedDoor != null) doorwayState.removeContent(paintedDoor);
 						doorwayState.place(Terrain.REGION_DECO);
 						door.type = Room.Door.Type.EMPTY;
+						// 浮空解谜房的外圈和中央危险带由房间布局负责。
+						if (room instanceof TrapsRoom) break;
 						// 在门口两侧的岩墙内侧补一层墙，增加墙体厚度，保留中间通路。
 						int dx = door.x == room.left ? 1 : door.x == room.right ? -1 : 0;
 						int dy = door.y == room.top ? 1 : door.y == room.bottom ? -1 : 0;
@@ -269,7 +290,17 @@ public class CavesPainter extends RegularPainter {
 		for (int cell = 0; cell < level.length(); cell++) {
 			if ((level.hasTerrain(cell, Terrain.REGION_DECO) || level.hasTerrain(cell, Terrain.REGION_DECO_ALT))
 					&& level.cellAt(cell).ground() == Terrain.CHASM) {
-				level.cellAt(cell).setGround(Terrain.EMPTY);
+				// 桥面跟随相邻地面的类型：相邻是特殊地板才用特殊地板，否则仍是普通地板。
+				int ground = Terrain.EMPTY;
+				for (int offset : PathFinder.NEIGHBOURS4) {
+					int next = cell + offset;
+					if (level.insideMap(next) && level.cellAt(next).ground() == Terrain.EMPTY_SP
+							&& (level.cellAt(next).flags() & Terrain.PASSABLE) != 0) {
+						ground = Terrain.EMPTY_SP;
+						break;
+					}
+				}
+				level.cellAt(cell).setGround(ground);
 			}
 		}
 		paintScatteredMetal(level, rooms, crystalClearance);
@@ -277,15 +308,14 @@ public class CavesPainter extends RegularPainter {
 
 	private void paintScatteredMetal(Level level, ArrayList<Room> rooms, IntSet crystalClearance) {
 		CellContent metal = level.createCellContent(Terrain.REGION_DECO);
+		Blob hiddenWell = level.blobs.get(WeakFloorRoom.WellID.class);
 		int width = level.width();
 		for (Room room : rooms) {
 			if (!(room instanceof StandardRoom || room instanceof SpecialRoom)
-					|| room instanceof BlacksmithRoom || RoomProtection.isProtected(room)) continue;
+					|| room instanceof BlacksmithRoom || room instanceof TrapsRoom || RoomProtection.isProtected(room)) continue;
 
 			int area = (room.width() - 2) * (room.height() - 2);
-			if (area < 70 || (area < 110 && Random.Int(2) == 0)) continue;
-
-			int remaining = area / 10;
+			int remaining = area / 14;
 			HashSet<Integer> candidates = new HashSet<>();
 			IntSet groundedMetal = new IntSet();
 			IntSet bridgeBanks = new IntSet();
@@ -295,17 +325,17 @@ public class CavesPainter extends RegularPainter {
 					int cell = x + y * width;
 					if (crystalClearance.contains(cell)) continue;
 					CellState state = level.cellAt(cell);
-					if (state.has(CellContent.OVERHEAD)) {
-						remaining--;
-						if (state.ground() != Terrain.CHASM) {
+					boolean hasMetal = state.has(CellContent.OVERHEAD);
+					if (hasMetal) remaining--;
+					if (level.getTransition(cell) != null || level.heaps.get(cell) != null || level.findMob(cell) != null
+							|| level.traps.get(cell) != null || level.plants.get(cell) != null) continue;
+					if (hasMetal) {
+						if (state.ground() != Terrain.CHASM && (state.flags() & Terrain.PASSABLE) != 0) {
 							groundedMetal.add(cell);
 							bridgeBanks.add(cell);
 						}
-						continue;
-					}
-					if (level.getTransition(cell) != null || level.heaps.get(cell) != null || level.findMob(cell) != null) continue;
-					if (state.ground() == Terrain.CHASM) {
-						if (state.contents().isEmpty() && level.traps.get(cell) == null && level.plants.get(cell) == null) {
+					} else if (state.ground() == Terrain.CHASM) {
+						if (state.contents().isEmpty() && (hiddenWell == null || hiddenWell.cur[cell] == 0)) {
 							chasmCells.add(cell);
 						}
 					} else if (state.canPlace(metal)) {
@@ -314,13 +344,24 @@ public class CavesPainter extends RegularPainter {
 					}
 				}
 			}
-			while (!chasmCells.isEmpty()) {
+			int maxCrossings = Math.min(3, 1 + chasmCells.size() / 30);
+			for (int crossingCount = 0; crossingCount < maxCrossings
+					&& !chasmCells.isEmpty() && bridgeBanks.size >= 2; crossingCount++) {
 				ArrayList<Integer> crossing = findChasmCrossing(level, chasmCells, bridgeBanks);
 				if (crossing.isEmpty()) break;
-				for (int cell : crossing) {
+				// 桥面跟随相接的地面：两端各自沿用所在岸的地面类型，在中间切换。
+				int endGround = level.cellAt(crossing.get(0)).ground() == Terrain.EMPTY_SP
+						? Terrain.EMPTY_SP : Terrain.EMPTY;
+				int startGround = level.cellAt(crossing.get(crossing.size() - 1)).ground() == Terrain.EMPTY_SP
+						? Terrain.EMPTY_SP : Terrain.EMPTY;
+				int middle = (crossing.size() - 1) / 2;
+				for (int i = 0; i < crossing.size(); i++) {
+					int cell = crossing.get(i);
 					if (!groundedMetal.contains(cell)) {
 						CellState state = level.cellAt(cell);
-						if (state.ground() == Terrain.CHASM) state.setGround(Terrain.EMPTY);
+						if (state.ground() == Terrain.CHASM) {
+							state.setGround(i <= middle ? endGround : startGround);
+						}
 						state.place(Terrain.REGION_DECO);
 						remaining--;
 					}
@@ -332,6 +373,7 @@ public class CavesPainter extends RegularPainter {
 					}
 				}
 			}
+			if (area < 70 || (area < 110 && Random.Int(2) == 0)) continue;
 			int[] directions = PathFinder.NEIGHBOURS4.clone();
 			while (remaining > 0 && !candidates.isEmpty()) {
 				int groupSize = remaining <= 5 ? remaining : Random.IntRange(3, Math.min(5, remaining - 3));
@@ -373,56 +415,59 @@ public class CavesPainter extends RegularPainter {
 	}
 
 	private ArrayList<Integer> findChasmCrossing(Level level, HashSet<Integer> chasmCells, IntSet bridgeBanks) {
-		HashMap<Integer, Integer> banks = new HashMap<>();
-		IntSet interior = new IntSet();
+		ArrayList<Integer> starts = new ArrayList<>();
 		for (int cell : chasmCells) {
-			int bank = -1;
-			int shoreNeighbors = 0;
 			for (int offset : PathFinder.NEIGHBOURS4) {
-				int next = cell + offset;
-				if (level.cellAt(next).ground() != Terrain.CHASM) {
-					shoreNeighbors++;
-					bank = next;
+				if (bridgeBanks.contains(cell + offset)) {
+					starts.add(cell);
+					break;
 				}
 			}
-			// 只有进出口可以贴岸，路径中段必须穿过深渊内部。
-			if (shoreNeighbors == 0) interior.add(cell);
-			else if (shoreNeighbors == 1 && bridgeBanks.contains(bank)) banks.put(cell, bank);
 		}
 
 		ArrayList<Integer> crossing = new ArrayList<>();
-		if (banks.size() < 2 || interior.size == 0) return crossing;
-		ArrayList<Integer> starts = new ArrayList<>(banks.keySet());
 		Random.shuffle(starts);
 		int[] directions = PathFinder.NEIGHBOURS4.clone();
+		Random.shuffle(directions);
 		for (int start : starts) {
-			int startBank = banks.get(start);
 			HashMap<Integer, Integer> previous = new HashMap<>();
 			ArrayDeque<Integer> queue = new ArrayDeque<>();
+			previous.put(start, start);
 			queue.add(start);
 			while (!queue.isEmpty()) {
 				int cell = queue.removeFirst();
-				Random.shuffle(directions);
 				for (int offset : directions) {
 					int next = cell + offset;
-					if (interior.contains(next) && !previous.containsKey(next)) {
+					if (chasmCells.contains(next) && !previous.containsKey(next)) {
 						previous.put(next, cell);
 						queue.addLast(next);
 					}
-					Integer endBank = banks.get(next);
-					if (cell == start || endBank == null || endBank == startBank
-							|| endBank - next == startBank - start) continue;
-					int separation = Math.abs(next - start);
-					int bankSeparation = Math.abs(endBank - startBank);
-					if (separation == 0 || separation == 1 || separation == level.width()
-							|| bankSeparation == 1 || bankSeparation == level.width()) continue;
-
-					crossing.add(endBank);
-					crossing.add(next);
-					for (int step = cell; step != start; step = previous.get(step)) crossing.add(step);
-					crossing.add(start);
-					crossing.add(startBank);
-					return crossing;
+					if (!bridgeBanks.contains(next)) continue;
+					// 两岸须从不同方向接入，并避开紧贴的落脚点。
+					for (int startOffset : directions) {
+						int startBank = start + startOffset;
+						if (startOffset == offset || !bridgeBanks.contains(startBank)
+								|| level.distance(startBank, next) <= 1) continue;
+						crossing.add(next);
+						for (int step = cell; step != start; step = previous.get(step)) crossing.add(step);
+						crossing.add(start);
+						crossing.add(startBank);
+						// 每个桥身格两侧都必须仍是空深渊，不能贴着岸边生成。
+						boolean keepsDistance = true;
+						for (int i = 1; i < crossing.size() - 1 && keepsDistance; i++) {
+							for (int side : PathFinder.NEIGHBOURS4) {
+								int adjacent = crossing.get(i) + side;
+								if (crossing.contains(adjacent)) continue;
+								CellState state = level.cellAt(adjacent);
+								if (state.ground() != Terrain.CHASM || !state.contents().isEmpty()) {
+									keepsDistance = false;
+									break;
+								}
+							}
+						}
+						if (keepsDistance) return crossing;
+						crossing.clear();
+					}
 				}
 			}
 		}

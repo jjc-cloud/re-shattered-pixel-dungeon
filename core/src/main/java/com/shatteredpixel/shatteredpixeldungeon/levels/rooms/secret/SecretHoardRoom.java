@@ -23,8 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gem;
-import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.CellPlacement;
@@ -53,21 +51,13 @@ public class SecretHoardRoom extends SecretRoom {
 			trapClass = PoisonDartTrap.class;
 		}
 		
-		int goldPos;
-		//half of the internal space of the room
-		int totalGold = ((width()-2)*(height()-2))/2;
-		
-		//no matter how much gold it drops, roughly equals 8 gold stacks.
-		float goldRatio = 8 / (float)totalGold;
-		for (int i = 0; i < totalGold; i++) {
+		// 每份财宝对应一堆金币，房间大小不增加珠宝判定次数。
+		for (int i = 0; i < 8; i++) {
+			int treasurePos;
 			do {
-				goldPos = level.pointToCell(random());
-			} while (level.heaps.get(goldPos) != null);
-			Item treasure = Gem.generateTreasure();
-			if (treasure instanceof Gold) {
-				treasure.quantity(Math.round(treasure.quantity() * goldRatio));
-			}
-			level.drop(treasure, goldPos);
+				treasurePos = level.pointToCell(random());
+			} while (level.heaps.get(treasurePos) != null);
+			level.drop(Gem.generateTreasure(), treasurePos);
 		}
 		
 		for (Point p : getPoints()){

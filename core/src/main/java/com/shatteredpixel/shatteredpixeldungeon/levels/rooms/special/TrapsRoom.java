@@ -48,15 +48,31 @@ import com.watabou.utils.Reflection;
 
 public class TrapsRoom extends SpecialRoom {
 
-	//size is a bit limited to prevent too many or too few traps
 	@Override
-	public int minWidth() { return 6; }
-	public int maxWidth() { return 8; }
+	public int minWidth() { return usesCaveLayout() ? 9 : 6; }
+	@Override
+	public int maxWidth() { return usesCaveLayout() ? 11 : 8; }
 
 	@Override
-	public int minHeight() { return 6; }
-	public int maxHeight() { return 8; }
+	public int minHeight() { return minWidth(); }
+	@Override
+	public int maxHeight() { return maxWidth(); }
 
+	@Override
+	public int maxConnections(int direction) {
+		return usesCaveLayout() && direction == ALL ? 4 : super.maxConnections(direction);
+	}
+
+	@Override
+	public boolean canPlaceTrap(Point p) {
+		return !usesCaveLayout() && super.canPlaceTrap(p);
+	}
+
+	private boolean usesCaveLayout() {
+		return Dungeon.branch == 0 && Dungeon.depth >= 11 && Dungeon.depth <= 14;
+	}
+
+	@Override
 	public void paint( Level level ) {
 		 
 		Painter.fill( level, this, CellPlacement.ground(Terrain.EMPTY, Terrain.WALL) );
@@ -71,35 +87,33 @@ public class TrapsRoom extends SpecialRoom {
 				break;
 		}
 
-		if (trapClass == null){
-			Painter.fill(level, this, 1, CellPlacement.reset(Terrain.CHASM));
-		} else {
-			Painter.fill(level, this, 1, CellPlacement.reset(Terrain.EMPTY, Terrain.TRAP));
-		}
-		
-		Door door = entrance();
-		door.set( Door.Type.REGULAR );
-		
-		int lastRow = level.terrainAt(left + 1 + (top + 1) * level.width()) == Terrain.CHASM ? Terrain.CHASM : Terrain.EMPTY;
-
+		CellPlacement hazard = trapClass == null ? CellPlacement.reset(Terrain.CHASM)
+				: CellPlacement.reset(Terrain.EMPTY, Terrain.TRAP);
+		boolean caveLayout = usesCaveLayout();
 		int x = -1;
 		int y = -1;
-		if (door.x == left) {
-			x = right - 1;
-			y = top + height() / 2;
-			Painter.fill( level, x, top + 1, 1, height() - 2 , CellPlacement.reset(lastRow) );
-		} else if (door.x == right) {
-			x = left + 1;
-			y = top + height() / 2;
-			Painter.fill( level, x, top + 1, 1, height() - 2 , CellPlacement.reset(lastRow) );
-		} else if (door.y == top) {
-			x = left + width() / 2;
-			y = bottom - 1;
-			Painter.fill( level, left + 1, y, width() - 2, 1 , CellPlacement.reset(lastRow) );
-		} else if (door.y == bottom) {
-			x = left + width() / 2;
-			y = top + 1;
-			Painter.fill( level, left + 1, y, width() - 2, 1 , CellPlacement.reset(lastRow) );
+		if (caveLayout) {
+			Painter.fill(level, this, 1, CellPlacement.reset(Terrain.EMPTY));
+			Point center = center();
+			x = center.x;
+			y = center.y;
+			Painter.fill(level, this, 2, hazard);
+			Painter.set(level, center, CellPlacement.reset(Terrain.PEDESTAL));
+			for (Door door : connected.values()) door.set(Door.Type.REGULAR);
+		} else {
+			Painter.fill(level, this, 1, hazard);
+			Door door = entrance();
+			door.set(Door.Type.REGULAR);
+			CellPlacement lastRow = CellPlacement.reset(trapClass == null ? Terrain.CHASM : Terrain.EMPTY);
+			if (door.x == left || door.x == right) {
+				x = door.x == left ? right - 1 : left + 1;
+				y = top + height() / 2;
+				Painter.fill(level, x, top + 1, 1, height() - 2, lastRow);
+			} else if (door.y == top || door.y == bottom) {
+				x = left + width() / 2;
+				y = door.y == top ? bottom - 1 : top + 1;
+				Painter.fill(level, left + 1, y, width() - 2, 1, lastRow);
+			}
 		}
 
 		for(Point p : getPoints()) {
@@ -110,16 +124,14 @@ public class TrapsRoom extends SpecialRoom {
 		}
 		
 		int pos = x + y * level.width();
-		if (Random.Int( 3 ) == 0) {
-			if (lastRow == Terrain.CHASM) {
-				Painter.set( level, pos, CellPlacement.reset(Terrain.EMPTY) );
+		if (!caveLayout) {
+			if (Random.Int(3) != 0) {
+				Painter.set(level, pos, CellPlacement.reset(Terrain.PEDESTAL));
+			} else if (trapClass == null) {
+				Painter.set(level, pos, CellPlacement.reset(Terrain.EMPTY));
 			}
-			level.drop( prize( level ), pos ).type = Heap.Type.CHEST;
-		} else {
-			Painter.set( level, pos, CellPlacement.reset(Terrain.PEDESTAL) );
-			level.drop( prize( level ), pos ).type = Heap.Type.CHEST;
 		}
-		
+		level.drop( prize( level ), pos ).type = Heap.Type.CHEST;
 		level.addItemToSpawn( new PotionOfLevitation() );
 	}
 	

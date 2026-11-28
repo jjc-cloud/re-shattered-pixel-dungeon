@@ -28,80 +28,27 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
-public class CirclePitRoom extends StandardRoom {
+import java.util.ArrayList;
 
-	@Override
-	public int minWidth() {
-		return Math.max(8, super.minWidth());
-	}
-
-	@Override
-	public int minHeight() {
-		return Math.max(8, super.minHeight());
-	}
-
-	@Override
-	public float[] sizeCatProbs() {
-		return new float[]{4, 2, 1};
-	}
+public class CirclePitRoom extends CircularCaveRoom {
 
 	@Override
 	public void paint(Level level) {
-		Painter.fill( level, this, CellPlacement.ground(Terrain.EMPTY, Terrain.WALL) );
+		paintFloor(level);
+		paintEntrances(level);
+		Painter.fillEllipse(level, this, 3, CellPlacement.reset(Terrain.CHASM));
 
-		Painter.fillEllipse( level, this, 1 , CellPlacement.reset(Terrain.EMPTY) );
-
-		for (Door door : connected.values()) {
-			door.set( Door.Type.REGULAR );
-			if (door.x == left || door.x == right){
-				Painter.drawInside(level, this, door, width()/2, CellPlacement.reset(Terrain.EMPTY));
-			} else {
-				Painter.drawInside(level, this, door, height()/2, CellPlacement.reset(Terrain.EMPTY));
-			}
+		Point center = center();
+		ArrayList<Point> anchors = new ArrayList<>();
+		for (int offset = -2; offset <= 2; offset++) {
+			anchors.add(new Point(left, center.y + offset));
+			anchors.add(new Point(right, center.y + offset));
+			anchors.add(new Point(center.x + offset, top));
+			anchors.add(new Point(center.x + offset, bottom));
 		}
-
-		Painter.fillEllipse( level, this, 3 , CellPlacement.reset(Terrain.CHASM) );
-
-		//50/100% chance based on size
-		if (sizeCat != SizeCategory.NORMAL && Random.Int(4-sizeFactor()) == 0) {
-			while (true){
-				//draw line from center (plus or minus one in each DIR) to side
-				Point center = center();
-				center.x += Random.IntRange(-1, 1);
-				center.y += Random.IntRange(-1, 1);
-
-				Point edge = new Point(center);
-				switch (Random.Int(4)){
-					case 0:
-						edge.x = left;
-						break;
-					case 1:
-						edge.y = top;
-						break;
-					case 2:
-						edge.x  = right;
-						break;
-					case 3:
-						edge.y = bottom;
-						break;
-				}
-
-				boolean valid = true;
-				for (Point door : connected.values()){
-					if (door.equals(edge)){
-						valid = false;
-					}
-				}
-
-				if (valid) {
-					Painter.drawLine(level, edge, center, CellPlacement.reset(Terrain.EMPTY, Terrain.REGION_DECO_ALT));
-					Painter.drawInside(level, this, edge, 1, CellPlacement.reset(Terrain.EMPTY_SP));
-					Painter.set(level, edge, CellPlacement.reset(Terrain.EMPTY, Terrain.WALL));
-
-					//TODO pick a random cell to make empty_sp?
-				}
-				break;
-			}
-		}
+		anchors.removeAll(connected.values());
+		// 架构从外墙内侧的第一格接出，外墙本身仍然封闭。
+		Point start = pointInside(Random.element(anchors), 1);
+		Painter.drawLine(level, start, center, CellPlacement.reset(Terrain.EMPTY, Terrain.REGION_DECO_ALT));
 	}
 }

@@ -25,6 +25,7 @@ local.properties
 /AGENTS.md
 .claude/
 .codex/
+.agents/
 .workbuddy/
 .worktrees/
 

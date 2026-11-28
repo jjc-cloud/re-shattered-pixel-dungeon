@@ -140,7 +140,7 @@ public abstract class StandardRoom extends Room {
 		rooms.add(RegionDecoBridgeRoom.class);
 		rooms.add(CavesFissureRoom.class);
 		rooms.add(CirclePitRoom.class);
-		rooms.add(CircleWallRoom.class);
+		rooms.add(CirclePillarRoom.class);
 
 		rooms.add(HallwayRoom.class);
 		rooms.add(LibraryHallRoom.class);
@@ -165,6 +165,9 @@ public abstract class StandardRoom extends Room {
 		rooms.add(StudyRoom.class);
 		rooms.add(SuspiciousChestRoom.class);
 		rooms.add(MinefieldRoom.class);
+
+		// 附加的矿洞房型，对应矿洞权重表末尾。
+		rooms.add(CirclePoolRoom.class);
 	}
 	
 	private static float[][] chances = new float[27][];
@@ -177,7 +180,7 @@ public abstract class StandardRoom extends Room {
 		chances[6] =  new float[]{0,0,0,0,0, 10,10,10,5,5, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
 		chances[10] = chances[9] = chances[8] = chances[7] = chances[6];
 
-		chances[11] = new float[]{0,0,0,0,0, 0,0,0,0,0, 16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[11] = new float[]{0,0,0,0,0, 0,0,0,0,0, 16,8,8,2,4,   0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1,  2};
 		chances[15] = chances[14] = chances[13] = chances[12] = chances[11];
 
 		chances[16] = new float[]{0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 10,10,10,5,5, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};

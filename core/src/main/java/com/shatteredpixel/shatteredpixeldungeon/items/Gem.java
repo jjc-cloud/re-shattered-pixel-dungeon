@@ -62,8 +62,8 @@ public class Gem extends Item {
 	public static Item generateTreasure() {
 		if (Dungeon.depth >= 1 && Dungeon.depth <= 24) {
 			float roll = Random.Float();
-			float roughChance = Dungeon.depth <= 12 ? 0.20f : 0.10f;
-			float gemChance = Dungeon.depth <= 12 ? 0.10f : 0.20f;
+			float roughChance = 0.15f;
+			float gemChance = 0.05f;
 			if (roll < roughChance) return new Gem(Type.values()[Random.Int(3)], 1);
 			if (roll < roughChance + gemChance) return new Gem(Type.values()[3 + Random.Int(3)], 1);
 		}
