@@ -27,7 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 
 import java.util.HashSet;
 
-public class DungeonWallsTilemap extends DungeonTilemap {
+public class DungeonWallsTilemap extends CrystalDoorTilemap {
 
 	public static HashSet<Integer> skipCells = new HashSet<>();
 
@@ -38,7 +38,7 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 	}
 
 	@Override
-	protected int getTileVisual(int pos, int tile, boolean flat){
+	protected int tileVisual(int pos, int tile, boolean flat){
 
 		if (flat) return -1;
 

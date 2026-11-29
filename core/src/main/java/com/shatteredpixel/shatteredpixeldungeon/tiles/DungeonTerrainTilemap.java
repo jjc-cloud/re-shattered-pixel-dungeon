@@ -33,7 +33,7 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.utils.PathFinder;
 
-public class DungeonTerrainTilemap extends DungeonTilemap {
+public class DungeonTerrainTilemap extends CrystalDoorTilemap {
 
 	static DungeonTerrainTilemap instance;
 	private static final int[] ALCHEMY_FLOORS = {
@@ -97,7 +97,7 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 	}
 
 	@Override
-	protected int getTileVisual(int pos, int tile, boolean flat) {
+	protected int tileVisual(int pos, int tile, boolean flat) {
         if (!flat && !DungeonTileSheet.wallStitcheable(tile) && !DungeonTileSheet.doorTile(tile)) {
             if (Dungeon.level.cellAt(pos).hasTerrain(Terrain.WATER)) tile = Terrain.WATER;
             else if (TerrainFeaturesTilemap.contentVisual(pos, tile) >= 0

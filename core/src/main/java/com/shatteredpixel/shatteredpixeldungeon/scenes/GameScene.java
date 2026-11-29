@@ -55,9 +55,11 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CheckedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.EmoIcon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.effects.RealityWarpScreen;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Ripple;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Transmuting;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicPocket;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
@@ -234,6 +236,8 @@ public class GameScene extends PixelScene {
 	private Group statuses;
 	private Group emoicons;
 	private Group overFogEffects;
+	private RealityWarpScreen realityWarpScreen;
+	private RealityWarpScreen realityWarpColorOverlay;
 	private Group checkedCells;
 	private Group targetedCells;
 	private Group healthIndicators;
@@ -408,7 +412,6 @@ public class GameScene extends PixelScene {
 		spells = new Group();
 		add( spells );
 
-		add(overFogEffects);
 		// 地图（含阴影、粒子、迷雾）已画完，界面与窗口尚未覆盖它。
 		add(new Gizmo() {
 			@Override public void draw() {
@@ -439,6 +442,9 @@ public class GameScene extends PixelScene {
 			addCustomWall(visual);
 		}
 
+		realityWarpScreen = new RealityWarpScreen(false);
+		add(realityWarpScreen);
+
 		statuses = new Group();
 		add( statuses );
 
@@ -447,6 +453,7 @@ public class GameScene extends PixelScene {
 		add( new TargetHealthIndicator() );
 
 		add( emoicons );
+		add(overFogEffects);
 
 		add( cellSelector = new CellSelector( tiles ) );
 
@@ -615,6 +622,9 @@ public class GameScene extends PixelScene {
 		}
 
 		layoutTags();
+
+		realityWarpColorOverlay = new RealityWarpScreen(true);
+		add(realityWarpColorOverlay);
 
 		switch (InterlevelScene.mode) {
 			case RESURRECT:
@@ -915,6 +925,8 @@ public class GameScene extends PixelScene {
 
 	@Override
 	public synchronized void onPause() {
+		if (realityWarpScreen != null) realityWarpScreen.releaseGraphics();
+		if (realityWarpColorOverlay != null) realityWarpColorOverlay.releaseGraphics();
 		try {
 			if (!Dungeon.hero.ready) waitForActorThread(500, false);
 			Dungeon.saveAll();
@@ -1312,8 +1324,15 @@ public class GameScene extends PixelScene {
 		if (scene != null) scene.effects.add( effect );
 	}
 
-	public static void effectOverFog( Visual effect ) {
+	public static void effectOverFog( Gizmo effect ) {
 		if (scene != null) scene.overFogEffects.add( effect );
+	}
+
+	public static void startRealityWarpScreen(Transmuting transition) {
+		if (scene != null) {
+			scene.realityWarpScreen.follow(transition);
+			scene.realityWarpColorOverlay.follow(transition);
+		}
 	}
 
 	public static CheckedCell checkedCell( int pos, int source ){
@@ -1602,6 +1621,16 @@ public class GameScene extends PixelScene {
 			}
 
 			scene.addToFront(wnd);
+		}
+	}
+
+	public static void closeHeroWindow() {
+		if (scene == null) return;
+		for (Gizmo member : scene.members) {
+			if (member instanceof WndHero) {
+				((WndHero) member).hide();
+				return;
+			}
 		}
 	}
 

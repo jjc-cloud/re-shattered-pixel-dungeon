@@ -1,5 +1,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Transmuting;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.RealityWarp;
@@ -33,6 +35,7 @@ public class WndRealityWarp extends Window {
 	private static final int BTN_HEIGHT = 18;
 	private static final int SLOT_SIZE  = 24;
 	private static final int GRID_SLOT  = 20;
+	private static final int SWAP_ICON_OFFSET = 9;
 
 	private final Mode mode;
 	private final Item[] chosen = new Item[2];
@@ -139,6 +142,9 @@ public class WndRealityWarp extends Window {
 							chosen[0].name(), chosen[1].name()));
 				}
 				hide();
+				GameScene.closeHeroWindow();
+				Transmuting.show(Dungeon.hero, chosen[0], chosen[1], -SWAP_ICON_OFFSET);
+				Transmuting.show(Dungeon.hero, chosen[1], chosen[0], SWAP_ICON_OFFSET);
 			}
 		};
 		btnConfirm.setRect(0, pos, WIDTH, BTN_HEIGHT);

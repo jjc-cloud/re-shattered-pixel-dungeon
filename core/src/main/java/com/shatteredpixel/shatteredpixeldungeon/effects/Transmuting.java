@@ -21,9 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
+import com.badlogic.gdx.math.Interpolation;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentIcon;
 import com.watabou.noosa.Game;
@@ -32,23 +34,17 @@ import com.watabou.noosa.ui.Component;
 
 public class Transmuting extends Component {
 
-	private enum Phase {
-		FADE_IN, TRANSMUTING, FADE_OUT
-	}
-
-	private static final float FADE_IN_TIME		= 0.2f;
-	private static final float TRANSMUTING_TIME	= 1.4f;
-	private static final float FADE_OUT_TIME	= 0.4f;
-
-	private static final float ALPHA	= 0.6f;
+	private static final float FADE_IN_END = 0.3f;
+	private static final float REALITY_WARP_TRANSITION_TIME = 6f;
+	private static final float HOLD_TIME = 0.3f;
+	private static final float FADE_OUT_TIME = 0.4f;
 
 	Image oldSprite;
 	Image newSprite;
 
 	private Char target;
-
-	private Phase phase;
-	private float duration;
+	private float horizontalOffset;
+	private float transitionTime = 1.4f;
 	private float passed;
 
 	public Transmuting( Item oldItem, Item newItem ){
@@ -61,10 +57,6 @@ public class Transmuting extends Component {
 
 		oldSprite.alpha(0f);
 		newSprite.alpha(0f);
-
-		phase = Phase.FADE_IN;
-		duration = FADE_IN_TIME;
-		passed = 0;
 	}
 
 	public Transmuting( Talent oldTalent, Talent newTalent ){
@@ -77,67 +69,64 @@ public class Transmuting extends Component {
 
 		oldSprite.alpha(0f);
 		newSprite.alpha(0f);
-
-		phase = Phase.FADE_IN;
-		duration = FADE_IN_TIME;
-		passed = 0;
 	}
 
 	@Override
 	public void update() {
 		super.update();
 
-		if (passed == 0) {
-			oldSprite.x = target.sprite.center().x - oldSprite.width() / 2;
-			oldSprite.y = target.sprite.y - oldSprite.height();
-
-			newSprite.x = target.sprite.center().x - newSprite.width() / 2;
-			newSprite.y = target.sprite.y - newSprite.height();
+		if (passed == 0 && GameScene.showingWindow()) {
+			return;
 		}
 
-		switch (phase) {
-			case FADE_IN:
-				oldSprite.alpha( passed / duration * ALPHA );
-				oldSprite.scale.set( passed / duration );
-				break;
-			case TRANSMUTING:
-				oldSprite.alpha((TRANSMUTING_TIME - passed)  / duration * ALPHA);
-				newSprite.alpha(passed / duration * ALPHA);
-				break;
-			case FADE_OUT:
-				newSprite.alpha( (1 - passed / duration) * ALPHA );
-				newSprite.scale.set( 1 + passed / duration );
-				break;
+		float centerX = target.sprite.center().x + horizontalOffset;
+		oldSprite.x = centerX - oldSprite.width / 2;
+		oldSprite.y = target.sprite.y - oldSprite.height - 2;
+		newSprite.x = centerX - newSprite.width / 2;
+		newSprite.y = target.sprite.y - newSprite.height - 2;
+
+		float fadeOutStart = FADE_IN_END + transitionTime + HOLD_TIME;
+		passed += Game.elapsed;
+		if (passed >= fadeOutStart + FADE_OUT_TIME) {
+			killAndErase();
+			return;
 		}
 
-		if ((passed += Game.elapsed) > duration) {
-			switch (phase) {
-				case FADE_IN:
-					phase = Phase.TRANSMUTING;
-					duration = TRANSMUTING_TIME;
-					break;
-				case TRANSMUTING:
-					phase = Phase.FADE_OUT;
-					duration = FADE_OUT_TIME;
-					break;
-				case FADE_OUT:
-					kill();
-					break;
-			}
-
-			passed = 0;
+		float fadeIn = Interpolation.smooth.apply(Math.min(1f, passed / FADE_IN_END));
+		float transition = transitionProgress();
+		if (horizontalOffset == 0) {
+			transition = Interpolation.smooth.apply(transition);
 		}
+		float fadeOut = Interpolation.smooth.apply(Math.max(0f,
+				(passed - fadeOutStart) / FADE_OUT_TIME));
+		// Keep shared pixels bright as the new sprite covers the old one.
+		oldSprite.alpha(fadeIn * (1 - transition * transition));
+		newSprite.alpha(transition * (1 - fadeOut));
+	}
+
+	float transitionProgress() {
+		return Math.max(0f, Math.min(1f, (passed - FADE_IN_END) / transitionTime));
 	}
 
 	public static void show( Char ch, Item oldItem, Item newItem ) {
+		show(ch, oldItem, newItem, 0);
+	}
 
+	public static void show( Char ch, Item oldItem, Item newItem, float horizontalOffset ) {
 		if (!ch.sprite.visible) {
 			return;
 		}
 
 		Transmuting sprite = new Transmuting( oldItem, newItem );
 		sprite.target = ch;
-		ch.sprite.parent.add( sprite );
+		sprite.horizontalOffset = horizontalOffset;
+		if (horizontalOffset == 0) {
+			ch.sprite.parent.add(sprite);
+		} else {
+			sprite.transitionTime = REALITY_WARP_TRANSITION_TIME;
+			GameScene.effectOverFog(sprite);
+			if (horizontalOffset < 0) GameScene.startRealityWarpScreen(sprite);
+		}
 	}
 
 	public static void show( Char ch, Talent oldTalent, Talent newTalent ) {
