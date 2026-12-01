@@ -153,14 +153,12 @@ public final class VaultLayout {
 		level.customTiles.add(gold);
 		level.customTiles.add(new VaultTiles.PlainFloor());
 		level.customTiles.add(new VaultTiles.EntranceCarpet());
-		// 按原地图的 c 标记保留特殊毯圈，不扩展成方框，也不在中央平台下铺毯。
+		// 中央平台由固定贴图绘制，只有外围完整地毯参与破坏。
 		for (int y = ENTRANCE_Y - 2; y <= ENTRANCE_Y + 2; y++) {
 			for (int x = ENTRANCE_X - 2; x <= ENTRANCE_X + 2; x++) {
 				if (Math.max(Math.abs(x - ENTRANCE_X), Math.abs(y - ENTRANCE_Y)) != 2
 						|| tile(x, y) != 'c') continue;
-				CellContent carpet = new CellContent(CellContent.CARPET, level.region());
-				carpet.properties(0, CellContent.BREAKABLE | CellContent.BURNABLE);
-				level.cellAt(x + y * WIDTH).addContent(carpet);
+				level.cellAt(x + y * WIDTH).addContent(new CellContent(CellContent.CARPET, level.region()));
 			}
 		}
 		int[][] circles = {{20, 19}, {11, 25}, {29, 25}, {8, 35}, {32, 35}};

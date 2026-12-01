@@ -2,6 +2,7 @@ package com.shatteredpixel.shatteredpixeldungeon.tiles.custom;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.levels.CellContent;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.vault.VaultLayout;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
@@ -172,7 +173,14 @@ public final class VaultTiles {
 		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
-			v.map(tileData(), tileW);
+			int[] tiles = tileData();
+			Level level = Dungeon.level;
+			for (int y = 0; y < tileH; y++) for (int x = 0; x < tileW; x++) {
+				if (x >= 1 && x <= 3 && y < 3) continue;
+				int cell = tileX + x + (tileY + y) * level.width();
+				if (!level.hasTerrain(cell, CellContent.CARPET)) tiles[x + y * tileW] = -1;
+			}
+			v.map(tiles, tileW);
 			return v;
 		}
 
@@ -192,12 +200,16 @@ public final class VaultTiles {
 
 		@Override
 		public String name(int x, int y) {
-			return x >= 1 && x <= 3 && y < 3 ? Messages.get(this, "name") : Messages.get(Carpet.class, "name");
+			if (x >= 1 && x <= 3 && y < 3) return Messages.get(this, "name");
+			int cell = tileX + x + (tileY + y) * Dungeon.level.width();
+			return Dungeon.level.hasTerrain(cell, CellContent.CARPET) ? Messages.get(Carpet.class, "name") : null;
 		}
 
 		@Override
 		public String desc(int x, int y) {
-			return x >= 1 && x <= 3 && y < 3 ? Messages.get(this, "desc") : Messages.get(Carpet.class, "desc");
+			if (x >= 1 && x <= 3 && y < 3) return Messages.get(this, "desc");
+			int cell = tileX + x + (tileY + y) * Dungeon.level.width();
+			return Dungeon.level.hasTerrain(cell, CellContent.CARPET) ? Messages.get(Carpet.class, "desc") : null;
 		}
 	}
 

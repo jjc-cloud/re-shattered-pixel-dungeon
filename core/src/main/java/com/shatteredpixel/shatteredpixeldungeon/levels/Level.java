@@ -667,7 +667,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public int tunnelTile() {
-		return Terrain.EMPTY;
+		return feeling == Feeling.CHASM && !(this instanceof CavesLevel) ? Terrain.EMPTY_SP : Terrain.EMPTY;
 	}
 
 	public int width() {
@@ -1350,6 +1350,14 @@ public abstract class Level implements Bundlable {
 	}
 
 	public boolean setCellToWater( boolean includeTraps, int cell ){
+		CellState state = cellAt(cell);
+		int ground = state.ground();
+		if (ground == Terrain.ENTRANCE || ground == Terrain.ENTRANCE_SP || ground == Terrain.EXIT
+				|| ground == Terrain.LOCKED_EXIT || ground == Terrain.UNLOCKED_EXIT
+				|| ground == Terrain.PEDESTAL || ground == Terrain.EMPTY_WELL || getTransition(cell) != null) {
+			return false;
+		}
+
 		Point p = cellToPoint(cell);
 
 		//if a custom tilemap is over that cell, check if it allows water
@@ -1365,9 +1373,9 @@ public abstract class Level implements Bundlable {
 			}
 		}
 
-		if (!cellAt(cell).supports(CellContent.SUPPORTS_COVER) || solid[cell]
+		if (!state.supports(CellContent.SUPPORTS_COVER) || solid[cell]
 				|| (!includeTraps && traps.get(cell) != null)) return false;
-		return cellAt(cell).addContent(new CellContent(Terrain.WATER, region()));
+		return state.addContent(new CellContent(Terrain.WATER, region()));
 	}
 	
 	public int fallCell( boolean fallIntoPit ) {

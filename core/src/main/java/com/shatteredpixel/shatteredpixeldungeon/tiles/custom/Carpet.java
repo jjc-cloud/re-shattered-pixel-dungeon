@@ -26,7 +26,9 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CellContent;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.AmbitiousImpRoom;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.vault.VaultLayout;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.watabou.gltextures.TextureCache;
@@ -171,11 +173,12 @@ public class Carpet extends CustomTilemap {
 			int visual;
 			if (custom instanceof Carpet) {
 				visual = ((Carpet) custom).carpetAt(x, y);
-			} else if ((custom instanceof AmbitiousImpRoom.QuestEntrance || custom instanceof VaultTiles.EntranceRug)
-					&& level.cellAt(x + y * w).hasTerrain(CellContent.CARPET)) {
-				// 固定特殊毯虽然不能破坏，仍按实际图块的边长参与相邻破口的拼接。
+			} else if (custom instanceof AmbitiousImpRoom.QuestEntrance || custom instanceof VaultTiles.EntranceRug) {
 				int tx = x - custom.tileX, ty = y - custom.tileY;
 				if (tx < 0 || ty < 0 || tx >= custom.tileW || ty >= custom.tileH) continue;
+				// 中央平台边上也有固定的红毯，外围破损后沿这里拼接。
+				boolean platformEdge = custom instanceof VaultTiles.EntranceRug && tx >= 1 && tx <= 3 && ty < 3;
+				if (!platformEdge && !level.hasTerrain(x + y * w, CellContent.CARPET)) continue;
 				visual = custom instanceof VaultTiles.EntranceRug
 						? ((VaultTiles.EntranceRug) custom).tileData()[tx + ty * custom.tileW]
 						: tx + ty * 16;
@@ -261,6 +264,10 @@ public class Carpet extends CustomTilemap {
 		Level level = Dungeon.level;
 		int w = level.width();
 		int x = cell % w, y = cell / w;
+		if (level instanceof VaultLevel && VaultLayout.tile(x, y) == 'c'
+				&& Math.max(Math.abs(x - VaultLayout.ENTRANCE_X), Math.abs(y - VaultLayout.ENTRANCE_Y)) == 2) {
+			return true;
+		}
 		for (CustomTilemap tile : level.customTiles) {
 			if (!(tile instanceof Carpet)) continue;
 			if (x >= tile.tileX && y >= tile.tileY

@@ -105,7 +105,8 @@ public class AmbitiousImpRoom extends SpecialRoom {
 		for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
 			if (Math.max(Math.abs(x), Math.abs(y)) != 2 || (Math.abs(x) == 2 && Math.abs(y) == 2)) continue;
 			CellContent fixedCarpet = new CellContent(CellContent.CARPET, level.region());
-			fixedCarpet.properties(0, CellContent.BREAKABLE | CellContent.BURNABLE);
+			fixedCarpet.properties(0, CellContent.EXPLOSION_BREAKABLE | CellContent.DISINTEGRATION_BREAKABLE
+					| CellContent.LEAVES_EMBERS);
 			level.cellAt(c.x + x + (c.y + y) * level.width()).addContent(fixedCarpet);
 		}
 

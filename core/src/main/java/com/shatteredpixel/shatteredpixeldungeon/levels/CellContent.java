@@ -154,7 +154,7 @@ public class CellContent implements Bundlable {
 		properties = bundle.getInt("properties");
 		requiredSupport = bundle.getInt("required_support");
 		//旧存档补齐按来源区分的属性位；新存档写入的已经是新值，重复执行无副作用
-		if (type == CARPET) {
+		if (type == CARPET && has(BREAKABLE | BURNABLE)) {
 			properties = SURFACE_COVER | EXPLOSION_BREAKABLE | DISINTEGRATION_BREAKABLE | LEAVES_EMBERS;
 		} else if (type == HIDDEN_ENTRANCE) {
 			properties = EXPLOSION_BREAKABLE | SHOCKWAVE_BREAKABLE;

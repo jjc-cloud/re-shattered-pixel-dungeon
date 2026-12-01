@@ -53,7 +53,7 @@ public class ReShatteredChanges {
 	}
 
 	public static void add_v0_2_2_Changes(ArrayList<ChangeInfo> changeInfos) {
-	    ChangeInfo changes = new ChangeInfo("v0.2.2", true, "");
+	    ChangeInfo changes = new ChangeInfo("v0.2.2-beta1", true, "");
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
@@ -88,11 +88,11 @@ public class ReShatteredChanges {
 		changes.addButton(new ChangeButton(ChangeIcons.V030_MAGE_CLOTH, "法杖回收",
 			"\n现在需要至少施法一次才可进行回收。"));
 		changes.addButton(new ChangeButton(ChangeIcons.V081_MISC, "杂项改动",
-			"\n-金属架构概率穿过投射物。\n-珠宝替换概率调整为20%。"));
+			"\n-金属架构概率穿过投射物。\n-珠宝替换概率调整为20%。\n-添加了扭曲现实的视觉效果。\n-水晶门采用渐隐的方式显示。"
+			+ "\n-调整了部分矿洞区域的地形布局。"
+		));
 		changes.addButton(new ChangeButton(ChangeIcons.V061_BUGFIX, "bug修复",
 			"\n-修复水面无法淹没陷阱的问题。"));
-
-
 	}
 
 	public static void add_v0_2_1_Changes(ArrayList<ChangeInfo> changeInfos) {
