@@ -36,20 +36,33 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfParalyticG
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfPurity;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfToxicGas;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 
 public class ExoticPotion extends Potion {
 	
-	{
-		//sprite = equivalent potion sprite but one row down
-	}
 	
 	public static final LinkedHashMap<Class<?extends Potion>, Class<?extends ExoticPotion>> regToExo = new LinkedHashMap<>();
 	public static final LinkedHashMap<Class<?extends ExoticPotion>, Class<?extends Potion>> exoToReg = new LinkedHashMap<>();
+	private static final HashMap<Integer, Integer> exoticImages = new HashMap<>();
 	static{
+		exoticImages.put(ItemSpriteSheet.POTION_CRIMSON, ItemSpriteSheet.EXOTIC_CRIMSON);
+		exoticImages.put(ItemSpriteSheet.POTION_AMBER, ItemSpriteSheet.EXOTIC_AMBER);
+		exoticImages.put(ItemSpriteSheet.POTION_GOLDEN, ItemSpriteSheet.EXOTIC_GOLDEN);
+		exoticImages.put(ItemSpriteSheet.POTION_JADE, ItemSpriteSheet.EXOTIC_JADE);
+		exoticImages.put(ItemSpriteSheet.POTION_TURQUOISE, ItemSpriteSheet.EXOTIC_TURQUOISE);
+		exoticImages.put(ItemSpriteSheet.POTION_AZURE, ItemSpriteSheet.EXOTIC_AZURE);
+		exoticImages.put(ItemSpriteSheet.POTION_INDIGO, ItemSpriteSheet.EXOTIC_INDIGO);
+		exoticImages.put(ItemSpriteSheet.POTION_MAGENTA, ItemSpriteSheet.EXOTIC_MAGENTA);
+		exoticImages.put(ItemSpriteSheet.POTION_BISTRE, ItemSpriteSheet.EXOTIC_BISTRE);
+		exoticImages.put(ItemSpriteSheet.POTION_CHARCOAL, ItemSpriteSheet.EXOTIC_CHARCOAL);
+		exoticImages.put(ItemSpriteSheet.POTION_SILVER, ItemSpriteSheet.EXOTIC_SILVER);
+		exoticImages.put(ItemSpriteSheet.POTION_IVORY, ItemSpriteSheet.EXOTIC_IVORY);
+
 		regToExo.put(PotionOfStrength.class, PotionOfMastery.class);
 		exoToReg.put(PotionOfMastery.class, PotionOfStrength.class);
 
@@ -105,7 +118,7 @@ public class ExoticPotion extends Potion {
 	public void reset() {
 		super.reset();
 		if (handler != null && handler.contains(exoToReg.get(this.getClass()))) {
-			image = handler.image(exoToReg.get(this.getClass())) + 16;
+			image = exoticImages.get(handler.image(exoToReg.get(this.getClass())));
 			color = handler.label(exoToReg.get(this.getClass()));
 		}
 	}

@@ -31,7 +31,7 @@ public class SkeletonRemainsSprite extends SkeletonSprite {
 		super();
 
 		hiding = new Animation( 1, true );
-		hiding.frames( ItemSpriteSheet.film, ItemSpriteSheet.SKELETON_REMAINS );
+		hiding.frames( ItemSpriteSheet.Frames.film, ItemSpriteSheet.SKELETON_REMAINS );
 	}
 
 	//潜伏时显示为遗骸。由 SkeletonRemains.sprite() 设置，物品贴图的帧坐标与骷髅贴图不同，切换纹理后需要重新定位。

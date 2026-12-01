@@ -23,1017 +23,542 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.watabou.noosa.TextureFilm;
+import com.watabou.utils.Rect;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class ItemSpriteSheet {
 
 	public static final int SIZE = 16;
 
-	private static final int TX_WIDTH = 256;
-	private static final int TX_HEIGHT = 672;
+	private static final Map<Integer, Rect> itemRects = new HashMap<>();
 
-	private static final int WIDTH = TX_WIDTH / SIZE;
-
-	public static TextureFilm film = new TextureFilm( TX_WIDTH, TX_HEIGHT, SIZE, SIZE );
-
-	private static int xy(int x, int y){
-		x -= 1; y -= 1;
-		return x + WIDTH*y;
+	// Coordinates start at 1. Each half of the key holds one zero-based coordinate.
+	private static int cellId(int column, int row){
+		return ((row - 1) << 16) | (column - 1);
 	}
 
-	private static void assignItemRect( int item, int width, int height, int... offset ){
-		int x = (item % WIDTH) * SIZE + (offset.length > 0 ? offset[0] : 0);
-		int y = (item / WIDTH) * SIZE + (offset.length > 1 ? offset[1] : 0);
-		film.add( item, x, y, x+width, y+height);
+	private static int xy(int column, int row, int width, int height, int... offset){
+		int id = cellId(column, row);
+		int x = (column - 1) * SIZE + (offset.length > 0 ? offset[0] : 0);
+		int y = (row - 1) * SIZE + (offset.length > 1 ? offset[1] : 0);
+		itemRects.put(id, new Rect(x, y, x + width, y + height));
+		return id;
 	}
 
-	private static final int PLACEHOLDERS   =                               xy(1, 1);   //18 slots
-	//SOMETHING is the default item sprite at position 0. May show up ingame if there are bugs.
-	public static final int SOMETHING       = PLACEHOLDERS+0;
-	public static final int WEAPON_HOLDER   = PLACEHOLDERS+1;
-	public static final int ARMOR_HOLDER    = PLACEHOLDERS+2;
-	public static final int MISSILE_HOLDER  = PLACEHOLDERS+3;
-	public static final int WAND_HOLDER     = PLACEHOLDERS+4;
-	public static final int RING_HOLDER     = PLACEHOLDERS+5;
-	public static final int ARTIFACT_HOLDER = PLACEHOLDERS+6;
-	public static final int TRINKET_HOLDER  = PLACEHOLDERS+7;
-	public static final int FOOD_HOLDER     = PLACEHOLDERS+8;
-	public static final int BOMB_HOLDER     = PLACEHOLDERS+9;
-	public static final int POTION_HOLDER   = PLACEHOLDERS+10;
-	public static final int SEED_HOLDER     = PLACEHOLDERS+11;
-	public static final int SCROLL_HOLDER   = PLACEHOLDERS+12;
-	public static final int STONE_HOLDER    = PLACEHOLDERS+13;
-	public static final int ELIXIR_HOLDER   = PLACEHOLDERS+14;
-	public static final int SPELL_HOLDER    = PLACEHOLDERS+15;
-	public static final int MOB_HOLDER      = PLACEHOLDERS+16;
-	public static final int DOCUMENT_HOLDER = PLACEHOLDERS+17;
-	static{
-		assignItemRect(SOMETHING,       8,  13);
-		assignItemRect(WEAPON_HOLDER,   14, 14);
-		assignItemRect(ARMOR_HOLDER,    14, 12);
-		assignItemRect(MISSILE_HOLDER,  15, 15);
-		assignItemRect(WAND_HOLDER,     14, 14);
-		assignItemRect(RING_HOLDER,     8,  10);
-		assignItemRect(ARTIFACT_HOLDER, 15, 15);
-		assignItemRect(TRINKET_HOLDER,  16, 11);
-		assignItemRect(FOOD_HOLDER,     15, 11);
-		assignItemRect(BOMB_HOLDER,     10, 13);
-		assignItemRect(POTION_HOLDER,   12, 14);
-		assignItemRect(SEED_HOLDER,     10, 10);
-		assignItemRect(SCROLL_HOLDER,   15, 14);
-		assignItemRect(STONE_HOLDER,    14, 12);
-		assignItemRect(ELIXIR_HOLDER,   12, 14);
-		assignItemRect(SPELL_HOLDER,    8,  16);
-		assignItemRect(MOB_HOLDER,      15, 14);
-		assignItemRect(DOCUMENT_HOLDER, 10, 11);
+	// Item IDs can be used before the game has a graphics context.
+	public static class Frames {
+		public static final TextureFilm film = new TextureFilm(Assets.Sprites.ITEMS);
+		static {
+			for (Map.Entry<Integer, Rect> entry : itemRects.entrySet()) {
+				Rect rect = entry.getValue();
+				film.add(entry.getKey(), rect.left, rect.top, rect.right, rect.bottom);
+			}
+		}
 	}
 
-	private static final int UNCOLLECTIBLE  =                               xy(3, 2);   //14 slots
-	public static final int GOLD            = UNCOLLECTIBLE+0;
-	public static final int ENERGY          = UNCOLLECTIBLE+1;
+	public static final int SOMETHING            = xy(1, 1, 8, 13);
+	public static final int WEAPON_HOLDER        = xy(2, 1, 14, 14);
+	public static final int ARMOR_HOLDER         = xy(3, 1, 14, 12);
+	public static final int MISSILE_HOLDER       = xy(4, 1, 15, 15);
+	public static final int WAND_HOLDER          = xy(5, 1, 14, 14);
+	public static final int RING_HOLDER          = xy(6, 1, 8, 10);
+	public static final int ARTIFACT_HOLDER      = xy(7, 1, 15, 15);
+	public static final int TRINKET_HOLDER       = xy(8, 1, 16, 11);
+	public static final int FOOD_HOLDER          = xy(9, 1, 15, 11);
+	public static final int BOMB_HOLDER          = xy(10, 1, 10, 13);
+	public static final int POTION_HOLDER        = xy(11, 1, 12, 14);
+	public static final int SEED_HOLDER          = xy(12, 1, 10, 10);
+	public static final int SCROLL_HOLDER        = xy(13, 1, 15, 14);
+	public static final int STONE_HOLDER         = xy(14, 1, 14, 12);
+	public static final int ELIXIR_HOLDER        = xy(15, 1, 12, 14);
+	public static final int SPELL_HOLDER         = xy(16, 1, 8, 16);
+	public static final int MOB_HOLDER           = xy(1, 2, 15, 14);
+	public static final int DOCUMENT_HOLDER      = xy(2, 2, 10, 11);
 
-	public static final int DEWDROP         = UNCOLLECTIBLE+3;
-	public static final int PETAL           = UNCOLLECTIBLE+4;
-	public static final int SANDBAG         = UNCOLLECTIBLE+5;
-	public static final int SPIRIT_ARROW    = UNCOLLECTIBLE+6;
-	public static final int SWORD_WAVE      = UNCOLLECTIBLE+7;
-	
-	public static final int TENGU_BOMB      = UNCOLLECTIBLE+8;
-	public static final int TENGU_SHOCKER   = UNCOLLECTIBLE+9;
-	public static final int GEO_BOULDER     = UNCOLLECTIBLE+10;
-	public static final int ROUGH_RUBY      = xy(1, 5);
-	public static final int ROUGH_DIAMOND   = xy(2, 5);
-	public static final int ROUGH_TOPAZ     = xy(3, 5);
-	public static final int RUBY            = xy(4, 5);
-	public static final int DIAMOND         = xy(5, 5);
-	public static final int TOPAZ           = xy(6, 5);
-	static{
-		assignItemRect(GOLD,        15, 13);
-		assignItemRect(ENERGY,      16, 16);
+	public static final int GOLD                 = xy(3, 2, 15, 13);
+	public static final int ENERGY               = xy(4, 2, 16, 16);
+	public static final int DEWDROP              = xy(6, 2, 10, 9);
+	public static final int PETAL                = xy(7, 2, 8, 8);
+	public static final int SANDBAG              = xy(8, 2, 10, 10);
+	public static final int SPIRIT_ARROW         = xy(9, 2, 11, 11);
+	public static final int SWORD_WAVE           = xy(10, 2, 12, 15);
+	public static final int TENGU_BOMB           = xy(11, 2, 10, 10);
+	public static final int TENGU_SHOCKER        = xy(12, 2, 10, 10);
+	public static final int GEO_BOULDER          = xy(13, 2, 16, 15);
+	public static final int ROUGH_RUBY           = xy(1, 5, 16, 16);
+	public static final int ROUGH_DIAMOND        = xy(2, 5, 16, 16);
+	public static final int ROUGH_TOPAZ          = xy(3, 5, 16, 16);
+	public static final int RUBY                 = xy(4, 5, 16, 16);
+	public static final int DIAMOND              = xy(5, 5, 16, 16);
+	public static final int TOPAZ                = xy(6, 5, 16, 16);
 
-		assignItemRect(DEWDROP,     10,  9);
-		assignItemRect(PETAL,        8,  8);
-		assignItemRect(SANDBAG,     10, 10);
-		assignItemRect(SPIRIT_ARROW,11, 11);
-		assignItemRect(SWORD_WAVE,  12, 15);
-		
-		assignItemRect(TENGU_BOMB,      10, 10);
-		assignItemRect(TENGU_SHOCKER,   10, 10);
-		assignItemRect(GEO_BOULDER,     16, 15);
-	}
+	public static final int BONES                = xy(1, 3, 14, 11);
+	public static final int REMAINS              = xy(2, 3, 14, 11);
+	public static final int TOMB                 = xy(3, 3, 14, 15);
+	public static final int GRAVE                = xy(4, 3, 14, 15);
+	public static final int SKELETON_REMAINS     = xy(5, 3, 14, 11);
 
-	private static final int CONTAINERS     =                               xy(1, 3);   //16 slots
-	public static final int BONES           = CONTAINERS+0;
-	public static final int REMAINS         = CONTAINERS+1;
-	public static final int TOMB            = CONTAINERS+2;
-	public static final int GRAVE           = CONTAINERS+3;
-	public static final int SKELETON_REMAINS = CONTAINERS+4;
-	static{
-		assignItemRect(BONES,           14, 11);
-		assignItemRect(REMAINS,         14, 11);
-		assignItemRect(TOMB,            14, 15);
-		assignItemRect(GRAVE,           14, 15);
-		assignItemRect(SKELETON_REMAINS, 14, 11);
-	}
+	public static final int CHEST                = xy(1, 4, 16, 14);
+	public static final int LOCKED_CHEST         = xy(2, 4, 16, 14);
+	public static final int CRYSTAL_CHEST        = xy(3, 4, 16, 14);
+	public static final int EBONY_CHEST          = xy(4, 4, 16, 14);
 
-	private static final int CHESTS         =                               xy(1, 4);   //16 slots
-	public static final int CHEST           = CHESTS+0;
-	public static final int LOCKED_CHEST    = CHESTS+1;
-	public static final int CRYSTAL_CHEST   = CHESTS+2;
-	public static final int EBONY_CHEST     = CHESTS+3;
-	static{
-		assignItemRect(CHEST,           16, 14);
-		assignItemRect(LOCKED_CHEST,    16, 14);
-		assignItemRect(CRYSTAL_CHEST,   16, 14);
-		assignItemRect(EBONY_CHEST,     16, 14);
-	}
+	public static final int ANKH                 = xy(1, 6, 10, 16);
+	public static final int STYLUS               = xy(2, 6, 12, 13);
+	public static final int SEAL                 = xy(3, 6, 13, 13);
+	public static final int TORCH                = xy(4, 6, 12, 15);
+	public static final int BEACON               = xy(5, 6, 16, 15);
+	public static final int HONEYPOT             = xy(6, 6, 14, 12);
+	public static final int SHATTPOT             = xy(7, 6, 14, 12);
+	public static final int IRON_KEY             = xy(8, 6, 8, 14);
+	public static final int GOLDEN_KEY           = xy(9, 6, 8, 14);
+	public static final int CRYSTAL_KEY          = xy(10, 6, 8, 14);
+	public static final int WORN_KEY             = xy(11, 6, 8, 14);
+	public static final int MASK                 = xy(12, 6, 11, 9);
+	public static final int CROWN                = xy(13, 6, 13, 7);
+	public static final int AMULET               = xy(14, 6, 16, 16);
+	public static final int MASTERY              = xy(15, 6, 13, 16);
+	public static final int KIT                  = xy(16, 6, 16, 15);
+	public static final int SEAL_SHARD           = xy(1, 7, 12, 12);
+	public static final int BROKEN_STAFF         = xy(2, 7, 14, 10);
+	public static final int CLOAK_SCRAP          = xy(3, 7, 9, 9);
+	public static final int BOW_FRAGMENT         = xy(4, 7, 12, 9);
+	public static final int BROKEN_HILT          = xy(5, 7, 9, 9);
+	public static final int TORN_PAGE            = xy(6, 7, 11, 13);
+	public static final int TRINKET_CATA         = xy(1, 8, 12, 11);
+	public static final int MIRROR_LINK          = xy(2, 8, 12, 11);
 
-	private static final int MISC_CONSUMABLE =                              xy(1, 6);   //32 slots
-	public static final int ANKH            = MISC_CONSUMABLE +0;
-	public static final int STYLUS          = MISC_CONSUMABLE +1;
-	public static final int SEAL            = MISC_CONSUMABLE +2;
-	public static final int TORCH           = MISC_CONSUMABLE +3;
-	public static final int BEACON          = MISC_CONSUMABLE +4;
-	public static final int HONEYPOT        = MISC_CONSUMABLE +5;
-	public static final int SHATTPOT        = MISC_CONSUMABLE +6;
-	public static final int IRON_KEY        = MISC_CONSUMABLE +7;
-	public static final int GOLDEN_KEY      = MISC_CONSUMABLE +8;
-	public static final int CRYSTAL_KEY     = MISC_CONSUMABLE +9;
-	public static final int WORN_KEY        = MISC_CONSUMABLE +10;
-	public static final int MASK            = MISC_CONSUMABLE +11;
-	public static final int CROWN           = MISC_CONSUMABLE +12;
-	public static final int AMULET          = MISC_CONSUMABLE +13;
-	public static final int MASTERY         = MISC_CONSUMABLE +14;
-	public static final int KIT             = MISC_CONSUMABLE +15;
-	public static final int SEAL_SHARD      = MISC_CONSUMABLE +16;
-	public static final int BROKEN_STAFF    = MISC_CONSUMABLE +17;
-	public static final int CLOAK_SCRAP     = MISC_CONSUMABLE +18;
-	public static final int BOW_FRAGMENT    = MISC_CONSUMABLE +19;
-	public static final int BROKEN_HILT     = MISC_CONSUMABLE +20;
-	public static final int TORN_PAGE       = MISC_CONSUMABLE +21;
-	public static final int TRINKET_CATA    = xy(1, 8);
-	public static final int MIRROR_LINK     = xy(2, 8);
+	public static final int BOMB                 = xy(1, 9, 10, 13);
+	public static final int DBL_BOMB             = xy(2, 9, 14, 13);
+	public static final int FIRE_BOMB            = xy(3, 9, 13, 12);
+	public static final int FROST_BOMB           = xy(4, 9, 13, 12);
+	public static final int REGROWTH_BOMB        = xy(5, 9, 13, 12);
+	public static final int SMOKE_BOMB           = xy(6, 9, 13, 12);
+	public static final int FLASHBANG            = xy(7, 9, 10, 13);
+	public static final int HOLY_BOMB            = xy(8, 9, 10, 13);
+	public static final int WOOLY_BOMB           = xy(9, 9, 10, 13);
+	public static final int NOISEMAKER           = xy(10, 9, 10, 13);
+	public static final int ARCANE_BOMB          = xy(11, 9, 10, 13);
+	public static final int SHRAPNEL_BOMB        = xy(12, 9, 10, 13);
+	public static final int SUPER_BOMB           = xy(13, 9, 10, 13);
+	public static final int STUN_BOMB            = xy(14, 9, 10, 13);
+	public static final int PSIONIC_BOMB         = xy(15, 9, 10, 13);
+	public static final int EXORCISM_BOMB        = xy(16, 9, 10, 13);
 
-	static{
-		assignItemRect(ANKH,            10, 16);
-		assignItemRect(STYLUS,          12, 13);
-		
-		assignItemRect(SEAL,            13, 13);
-		assignItemRect(TORCH,           12, 15);
-		assignItemRect(BEACON,          16, 15);
-		
-		assignItemRect(HONEYPOT,        14, 12);
-		assignItemRect(SHATTPOT,        14, 12);
-		assignItemRect(IRON_KEY,        8,  14);
-		assignItemRect(GOLDEN_KEY,      8,  14);
-		assignItemRect(CRYSTAL_KEY,     8,  14);
-		assignItemRect(WORN_KEY,        8,  14);
-		assignItemRect(MASK,            11,  9);
-		assignItemRect(CROWN,           13,  7);
-		assignItemRect(AMULET,          16, 16);
-		assignItemRect(MASTERY,         13, 16);
-		assignItemRect(KIT,             16, 15);
+	public static final int WORN_SHORTSWORD      = xy(1, 10, 13, 13);
+	public static final int CUDGEL               = xy(2, 10, 15, 15);
+	public static final int GLOVES               = xy(3, 10, 12, 16);
+	public static final int RAPIER               = xy(4, 10, 13, 14);
+	public static final int DAGGER               = xy(5, 10, 12, 13);
+	public static final int MAGES_STAFF          = xy(6, 10, 15, 16);
+	public static final int WARRIORS_SHORTSWORD  = xy(7, 10, 14, 15);
 
-		assignItemRect(SEAL_SHARD,      12, 12);
-		assignItemRect(BROKEN_STAFF,    14, 10);
-		assignItemRect(CLOAK_SCRAP,      9,  9);
-		assignItemRect(BOW_FRAGMENT,    12,  9);
-		assignItemRect(BROKEN_HILT,      9,  9);
-		assignItemRect(TORN_PAGE,       11, 13);
+	public static final int SHORTSWORD           = xy(1, 11, 13, 13);
+	public static final int HAND_AXE             = xy(2, 11, 12, 14);
+	public static final int SPEAR                = xy(3, 11, 16, 16);
+	public static final int QUARTERSTAFF         = xy(4, 11, 16, 16);
+	public static final int DIRK                 = xy(5, 11, 13, 14);
+	public static final int SICKLE               = xy(6, 11, 15, 15);
 
-		assignItemRect(TRINKET_CATA,    12, 11);
-		assignItemRect(MIRROR_LINK,     12, 11);
-	}
-	
-	private static final int BOMBS          =                               xy(1, 9);   //16 slots
-	public static final int BOMB            = BOMBS+0;
-	public static final int DBL_BOMB        = BOMBS+1;
-	public static final int FIRE_BOMB       = BOMBS+2;
-	public static final int FROST_BOMB      = BOMBS+3;
-	public static final int REGROWTH_BOMB   = BOMBS+4;
-	public static final int SMOKE_BOMB      = BOMBS+5;
-	public static final int FLASHBANG       = BOMBS+6;
-	public static final int HOLY_BOMB       = BOMBS+7;
-	public static final int WOOLY_BOMB      = BOMBS+8;
-	public static final int NOISEMAKER      = BOMBS+9;
-	public static final int ARCANE_BOMB     = BOMBS+10;
-	public static final int SHRAPNEL_BOMB   = BOMBS+11;
-	public static final int SUPER_BOMB      = BOMBS+12;
-	public static final int STUN_BOMB       = BOMBS+13;
-	public static final int PSIONIC_BOMB      = BOMBS+14;
-	public static final int EXORCISM_BOMB   = BOMBS+15;
-	
-	static{
-		assignItemRect(BOMB,            10, 13);
-		assignItemRect(DBL_BOMB,        14, 13);
-		assignItemRect(FIRE_BOMB,       13, 12);
-		assignItemRect(FROST_BOMB,      13, 12);
-		assignItemRect(REGROWTH_BOMB,   13, 12);
-		assignItemRect(SMOKE_BOMB,      13, 12);
-		assignItemRect(FLASHBANG,       10, 13);
-		assignItemRect(HOLY_BOMB,       10, 13);
-		assignItemRect(WOOLY_BOMB,      10, 13);
-		assignItemRect(NOISEMAKER,      10, 13);
-		assignItemRect(ARCANE_BOMB,     10, 13);
-		assignItemRect(SHRAPNEL_BOMB,   10, 13);
-		assignItemRect(SUPER_BOMB,      10, 13);
-		assignItemRect(STUN_BOMB,       10, 13);
-		assignItemRect(PSIONIC_BOMB,      10, 13);
-		assignItemRect(EXORCISM_BOMB,   10, 13);
-	}
+	public static final int SWORD                = xy(1, 12, 14, 14);
+	public static final int MACE                 = xy(2, 12, 15, 15);
+	public static final int SCIMITAR             = xy(3, 12, 13, 16);
+	public static final int ROUND_SHIELD         = xy(4, 12, 16, 16);
+	public static final int SAI                  = xy(5, 12, 16, 16);
+	public static final int WHIP                 = xy(6, 12, 14, 14);
 
-	private static final int WEP_TIER1      =                               xy(1, 10);   //16 slots
-	public static final int WORN_SHORTSWORD = WEP_TIER1+0;
-	public static final int CUDGEL          = WEP_TIER1+1;
-	public static final int GLOVES          = WEP_TIER1+2;
-	public static final int RAPIER          = WEP_TIER1+3;
-	public static final int DAGGER          = WEP_TIER1+4;
-	public static final int MAGES_STAFF     = WEP_TIER1+5;
-	public static final int WARRIORS_SHORTSWORD = WEP_TIER1+6;
-	static{
-		assignItemRect(WORN_SHORTSWORD, 13, 13);
-		assignItemRect(CUDGEL,          15, 15);
-		assignItemRect(GLOVES,          12, 16);
-		assignItemRect(RAPIER,          13, 14);
-		assignItemRect(DAGGER,          12, 13);
-		assignItemRect(MAGES_STAFF,     15, 16);
-		assignItemRect(WARRIORS_SHORTSWORD, 14, 15);
-	}
+	public static final int LONGSWORD            = xy(1, 13, 15, 15);
+	public static final int BATTLE_AXE           = xy(2, 13, 16, 16);
+	public static final int FLAIL                = xy(3, 13, 14, 14);
+	public static final int RUNIC_BLADE          = xy(4, 13, 14, 14);
+	public static final int ASSASSINS_BLADE      = xy(5, 13, 14, 15);
+	public static final int CROSSBOW             = xy(6, 13, 15, 15);
+	public static final int KATANA               = xy(7, 13, 15, 16);
 
-	private static final int WEP_TIER2      =                               xy(1, 11);   //16 slots
-	public static final int SHORTSWORD      = WEP_TIER2+0;
-	public static final int HAND_AXE        = WEP_TIER2+1;
-	public static final int SPEAR           = WEP_TIER2+2;
-	public static final int QUARTERSTAFF    = WEP_TIER2+3;
-	public static final int DIRK            = WEP_TIER2+4;
-	public static final int SICKLE          = WEP_TIER2+5;
-	static{
-		assignItemRect(SHORTSWORD,      13, 13);
-		assignItemRect(HAND_AXE,        12, 14);
-		assignItemRect(SPEAR,           16, 16);
-		assignItemRect(QUARTERSTAFF,    16, 16);
-		assignItemRect(DIRK,            13, 14);
-		assignItemRect(SICKLE,          15, 15);
-	}
+	public static final int DRAGONSLAYER         = xy(1, 14, 16, 16);
+	public static final int WAR_HAMMER           = xy(2, 14, 16, 16);
+	public static final int GLAIVE               = xy(3, 14, 16, 16);
+	public static final int GREATAXE             = xy(4, 14, 12, 16);
+	public static final int GREATSHIELD          = xy(5, 14, 12, 16);
+	public static final int GAUNTLETS            = xy(6, 14, 13, 15);
+	public static final int WAR_SCYTHE           = xy(7, 14, 14, 15);
 
-	private static final int WEP_TIER3      =                               xy(1, 12);   //16 slots
-	public static final int SWORD           = WEP_TIER3+0;
-	public static final int MACE            = WEP_TIER3+1;
-	public static final int SCIMITAR        = WEP_TIER3+2;
-	public static final int ROUND_SHIELD    = WEP_TIER3+3;
-	public static final int SAI             = WEP_TIER3+4;
-	public static final int WHIP            = WEP_TIER3+5;
-	static{
-		assignItemRect(SWORD,           14, 14);
-		assignItemRect(MACE,            15, 15);
-		assignItemRect(SCIMITAR,        13, 16);
-		assignItemRect(ROUND_SHIELD,    16, 16);
-		assignItemRect(SAI,             16, 16);
-		assignItemRect(WHIP,            14, 14);
-	}
+	public static final int SPIRIT_BOW           = xy(1, 15, 16, 16);
+	public static final int THROWING_SPIKE       = xy(2, 15, 11, 10);
+	public static final int THROWING_KNIFE       = xy(3, 15, 12, 13);
+	public static final int THROWING_STONE       = xy(4, 15, 12, 10);
 
-	private static final int WEP_TIER4      =                               xy(1, 13);   //16 slots
-	public static final int LONGSWORD       = WEP_TIER4+0;
-	public static final int BATTLE_AXE      = WEP_TIER4+1;
-	public static final int FLAIL           = WEP_TIER4+2;
-	public static final int RUNIC_BLADE     = WEP_TIER4+3;
-	public static final int ASSASSINS_BLADE = WEP_TIER4+4;
-	public static final int CROSSBOW        = WEP_TIER4+5;
-	public static final int KATANA          = WEP_TIER4+6;
-	static{
-		assignItemRect(LONGSWORD,       15, 15);
-		assignItemRect(BATTLE_AXE,      16, 16);
-		assignItemRect(FLAIL,           14, 14);
-		assignItemRect(RUNIC_BLADE,     14, 14);
-		assignItemRect(ASSASSINS_BLADE, 14, 15);
-		assignItemRect(CROSSBOW,        15, 15);
-		assignItemRect(KATANA,          15, 16);
-	}
+	public static final int FISHING_SPEAR        = xy(1, 16, 11, 11, 2, 2);
+	public static final int SHURIKEN             = xy(2, 16, 12, 12, 2, 2);
+	public static final int THROWING_CLUB        = xy(3, 16, 12, 12, 2, 2);
+	public static final int DETONATION           = xy(4, 16, 10, 10, 3, 3);
 
-	private static final int WEP_TIER5      =                               xy(1, 14);   //16 slots
-	public static final int DRAGONSLAYER    = WEP_TIER5+0;
-	public static final int WAR_HAMMER      = WEP_TIER5+1;
-	public static final int GLAIVE          = WEP_TIER5+2;
-	public static final int GREATAXE        = WEP_TIER5+3;
-	public static final int GREATSHIELD     = WEP_TIER5+4;
-	public static final int GAUNTLETS       = WEP_TIER5+5;
-	public static final int WAR_SCYTHE      = WEP_TIER5+6;
-	static{
-		assignItemRect(DRAGONSLAYER,  16, 16);
-		assignItemRect(WAR_HAMMER,  16, 16);
-		assignItemRect(GLAIVE,      16, 16);
-		assignItemRect(GREATAXE,    12, 16);
-		assignItemRect(GREATSHIELD, 12, 16);
-		assignItemRect(GAUNTLETS,   13, 15);
-		assignItemRect(WAR_SCYTHE,  14, 15);
-	}
+	public static final int THROWING_SPEAR       = xy(1, 17, 13, 13, 1, 1);
+	public static final int BOLAS                = xy(2, 17, 15, 14, 1, 1);
+	public static final int KUNAI                = xy(3, 17, 15, 15, 1, 1);
 
+	public static final int JAVELIN              = xy(1, 18, 16, 16);
+	public static final int TOMAHAWK             = xy(2, 18, 13, 13);
+	public static final int BOOMERANG            = xy(3, 18, 14, 14);
+	public static final int MAGIC_JAVELIN        = xy(4, 17, 16, 16);
+	public static final int SKYFALL              = xy(4, 18, 16, 16);
 
-	private static final int MISSILE_TIER1 = xy(1, 15);
-	public static final int SPIRIT_BOW      = MISSILE_TIER1+0;
-	public static final int THROWING_SPIKE  = MISSILE_TIER1+1;
-	public static final int THROWING_KNIFE  = MISSILE_TIER1+2;
-	public static final int THROWING_STONE  = MISSILE_TIER1+3;
+	public static final int TRIDENT              = xy(1, 19, 16, 16);
+	public static final int THROWING_HAMMER      = xy(2, 19, 12, 12);
+	public static final int FORCE_CUBE           = xy(3, 19, 11, 12);
+	public static final int SUNFIRE_JAVELIN      = xy(4, 19, 16, 16);
 
-	private static final int MISSILE_TIER2 = xy(1, 16);
-	public static final int FISHING_SPEAR   = MISSILE_TIER2+0;
-	public static final int SHURIKEN        = MISSILE_TIER2+1;
-	public static final int THROWING_CLUB   = MISSILE_TIER2+2;
-	public static final int DETONATION = MISSILE_TIER2+3;
+	public static final int DART                 = xy(1, 20, 15, 15, 0, 1);
+	public static final int DARTS                = DART;
+	public static final int ROT_DART             = xy(2, 20, 15, 15, 0, 1);
+	public static final int INCENDIARY_DART      = xy(3, 20, 15, 15, 0, 1);
+	public static final int ADRENALINE_DART      = xy(4, 20, 15, 15, 0, 1);
+	public static final int HEALING_DART         = xy(5, 20, 15, 15, 0, 1);
+	public static final int CHILLING_DART        = xy(6, 20, 15, 15, 0, 1);
+	public static final int SHOCKING_DART        = xy(7, 20, 15, 15, 0, 1);
+	public static final int POISON_DART          = xy(8, 20, 15, 15, 0, 1);
+	public static final int CLEANSING_DART       = xy(9, 20, 15, 15, 0, 1);
+	public static final int PARALYTIC_DART       = xy(10, 20, 15, 15, 0, 1);
+	public static final int HOLY_DART            = xy(11, 20, 15, 15, 0, 1);
+	public static final int DISPLACING_DART      = xy(12, 20, 15, 15, 0, 1);
+	public static final int BLINDING_DART        = xy(13, 20, 15, 15, 0, 1);
 
-	private static final int MISSILE_TIER3 = xy(1, 17);
-	public static final int THROWING_SPEAR  = MISSILE_TIER3+0;
-	public static final int BOLAS           = MISSILE_TIER3+1;
-	public static final int KUNAI           = MISSILE_TIER3+2;
+	public static final int ARMOR_CLOTH          = xy(1, 21, 15, 12, 0, 1);
+	public static final int ARMOR_LEATHER        = xy(2, 21, 14, 13, 0, 1);
+	public static final int ARMOR_MAIL           = xy(3, 21, 14, 12, 0, 1);
+	public static final int ARMOR_SCALE          = xy(4, 21, 14, 11, 0, 1);
+	public static final int ARMOR_PLATE          = xy(5, 21, 12, 12, 0, 1);
+	public static final int ARMOR_WARRIOR        = xy(6, 21, 12, 12, 0, 1);
+	public static final int ARMOR_MAGE           = xy(7, 21, 15, 15, 0, 1);
+	public static final int ARMOR_ROGUE          = xy(8, 21, 14, 12, 0, 1);
+	public static final int ARMOR_HUNTRESS       = xy(9, 21, 13, 15, 0, 1);
+	public static final int ARMOR_DUELIST        = xy(10, 21, 12, 13, 0, 1);
+	public static final int ARMOR_CLERIC         = xy(11, 21, 13, 14, 0, 1);
 
-	private static final int MISSILE_TIER4 = xy(1, 18);
-	public static final int JAVELIN         = MISSILE_TIER4+0;
-	public static final int TOMAHAWK        = MISSILE_TIER4+1;
-	public static final int BOOMERANG       = MISSILE_TIER4+2;
-	public static final int MAGIC_JAVELIN   = MISSILE_TIER3+3;
-	public static final int SKYFALL = MISSILE_TIER4+3;
+	public static final int WAND_MAGIC_MISSILE   = xy(1, 22, 14, 14);
+	public static final int WAND_FIREBOLT        = xy(2, 22, 14, 14);
+	public static final int WAND_FROST           = xy(3, 22, 14, 14);
+	public static final int WAND_LIGHTNING       = xy(4, 22, 14, 14);
+	public static final int WAND_DISINTEGRATION  = xy(5, 22, 14, 14);
+	public static final int WAND_PRISMATIC_LIGHT = xy(6, 22, 14, 14);
+	public static final int WAND_CORROSION       = xy(7, 22, 14, 14);
+	public static final int WAND_LIVING_EARTH    = xy(8, 22, 14, 14);
+	public static final int WAND_BLAST_WAVE      = xy(9, 22, 14, 14);
+	public static final int WAND_CORRUPTION      = xy(10, 22, 14, 14);
+	public static final int WAND_WARDING         = xy(11, 22, 14, 14);
+	public static final int WAND_REGROWTH        = xy(12, 22, 14, 14);
+	public static final int WAND_TRANSFUSION     = xy(13, 22, 14, 14);
+	public static final int WAND_PETRIFICATION   = xy(14, 22, 14, 14);
 
-	private static final int MISSILE_TIER5 = xy(1, 19);
-	public static final int TRIDENT         = MISSILE_TIER5+0;
-	public static final int THROWING_HAMMER = MISSILE_TIER5+1;
-	public static final int FORCE_CUBE      = MISSILE_TIER5+2;
-	public static final int SUNFIRE_JAVELIN = MISSILE_TIER5+3;
+	public static final int RING_GARNET          = xy(1, 23, 8, 10);
+	public static final int RING_RUBY            = xy(2, 23, 8, 10);
+	public static final int RING_TOPAZ           = xy(3, 23, 8, 10);
+	public static final int RING_EMERALD         = xy(4, 23, 8, 10);
+	public static final int RING_ONYX            = xy(5, 23, 8, 10);
+	public static final int RING_OPAL            = xy(6, 23, 8, 10);
+	public static final int RING_TOURMALINE      = xy(7, 23, 8, 10);
+	public static final int RING_SAPPHIRE        = xy(8, 23, 8, 10);
+	public static final int RING_AMETHYST        = xy(9, 23, 8, 10);
+	public static final int RING_QUARTZ          = xy(10, 23, 8, 10);
+	public static final int RING_AGATE           = xy(11, 23, 8, 10);
+	public static final int RING_DIAMOND         = xy(12, 23, 8, 10);
+	public static final int RING_ZIRCON          = xy(13, 23, 8, 10);
 
-	static{
-		assignItemRect(SPIRIT_BOW,      16, 16);
-		
-		assignItemRect(THROWING_SPIKE,  11, 10);
-		assignItemRect(THROWING_KNIFE,  12, 13);
-		assignItemRect(THROWING_STONE,  12, 10);
-		
-		assignItemRect(FISHING_SPEAR,   11, 11, 2, 2);
-		assignItemRect(SHURIKEN,        12, 12, 2, 2);
-		assignItemRect(THROWING_CLUB,   12, 12, 2, 2);
-		assignItemRect(DETONATION, 10, 10, 3, 3);
-		
-		assignItemRect(THROWING_SPEAR,  13, 13, 1, 1);
-		assignItemRect(BOLAS,           15, 14, 1, 1);
-		assignItemRect(KUNAI,           15, 15, 1, 1);
-		
-		assignItemRect(JAVELIN,         16, 16);
-		assignItemRect(TOMAHAWK,        13, 13);
-		assignItemRect(BOOMERANG,       14, 14);
-		assignItemRect(MAGIC_JAVELIN,   16, 16);
-		assignItemRect(SKYFALL, 16, 16);
-		
-		assignItemRect(TRIDENT,         16, 16);
-		assignItemRect(THROWING_HAMMER, 12, 12);
-		assignItemRect(FORCE_CUBE,      11, 12);
-		assignItemRect(SUNFIRE_JAVELIN, 16, 16);
-	}
-	
-	public static final int DARTS    =                                      xy(1, 20);  //16 slots
-	public static final int DART            = DARTS+0;
-	public static final int ROT_DART        = DARTS+1;
-	public static final int INCENDIARY_DART = DARTS+2;
-	public static final int ADRENALINE_DART = DARTS+3;
-	public static final int HEALING_DART    = DARTS+4;
-	public static final int CHILLING_DART   = DARTS+5;
-	public static final int SHOCKING_DART   = DARTS+6;
-	public static final int POISON_DART     = DARTS+7;
-	public static final int CLEANSING_DART  = DARTS+8;
-	public static final int PARALYTIC_DART  = DARTS+9;
-	public static final int HOLY_DART       = DARTS+10;
-	public static final int DISPLACING_DART = DARTS+11;
-	public static final int BLINDING_DART   = DARTS+12;
-	static {
-		for (int i = DARTS; i < DARTS+16; i++)
-			assignItemRect(i, 15, 15, 0, 1);
-	}
-	
-	private static final int ARMOR          =                               xy(1, 21);  //16 slots
-	public static final int ARMOR_CLOTH     = ARMOR+0;
-	public static final int ARMOR_LEATHER   = ARMOR+1;
-	public static final int ARMOR_MAIL      = ARMOR+2;
-	public static final int ARMOR_SCALE     = ARMOR+3;
-	public static final int ARMOR_PLATE     = ARMOR+4;
-	public static final int ARMOR_WARRIOR   = ARMOR+5;
-	public static final int ARMOR_MAGE      = ARMOR+6;
-	public static final int ARMOR_ROGUE     = ARMOR+7;
-	public static final int ARMOR_HUNTRESS  = ARMOR+8;
-	public static final int ARMOR_DUELIST   = ARMOR+9;
-	public static final int ARMOR_CLERIC    = ARMOR+10;
-	static{
-		assignItemRect(ARMOR_CLOTH,     15, 12, 0, 1);
-		assignItemRect(ARMOR_LEATHER,   14, 13, 0, 1);
-		assignItemRect(ARMOR_MAIL,      14, 12, 0, 1);
-		assignItemRect(ARMOR_SCALE,     14, 11, 0, 1);
-		assignItemRect(ARMOR_PLATE,     12, 12, 0, 1);
-		assignItemRect(ARMOR_WARRIOR,   12, 12, 0, 1);
-		assignItemRect(ARMOR_MAGE,      15, 15, 0, 1);
-		assignItemRect(ARMOR_ROGUE,     14, 12, 0, 1);
-		assignItemRect(ARMOR_HUNTRESS,  13, 15, 0, 1);
-		assignItemRect(ARMOR_DUELIST,   12, 13, 0, 1);
-		assignItemRect(ARMOR_CLERIC,    13, 14, 0, 1);
-	}
+	public static final int ARTIFACT_CLOAK       = xy(1, 24, 9, 15);
+	public static final int ARTIFACT_ARMBAND     = xy(2, 24, 16, 13);
+	public static final int ARTIFACT_CAPE        = xy(3, 24, 16, 14);
+	public static final int ARTIFACT_TALISMAN    = xy(4, 24, 15, 13);
+	public static final int ARTIFACT_HOURGLASS   = xy(5, 24, 13, 16);
+	public static final int ARTIFACT_TOOLKIT     = xy(6, 24, 15, 13);
+	public static final int ARTIFACT_SPELLBOOK   = xy(7, 24, 13, 16);
+	public static final int ARTIFACT_BEACON      = xy(8, 24, 16, 16);
+	public static final int ARTIFACT_CHAINS      = xy(9, 24, 16, 16);
+	public static final int ARTIFACT_HORN1       = xy(10, 24, 15, 15);
+	public static final int ARTIFACT_HORN2       = xy(11, 24, 15, 15);
+	public static final int ARTIFACT_HORN3       = xy(12, 24, 15, 15);
+	public static final int ARTIFACT_HORN4       = xy(13, 24, 15, 15);
+	public static final int ARTIFACT_CHALICE1    = xy(14, 24, 12, 15);
+	public static final int ARTIFACT_CHALICE2    = xy(15, 24, 12, 15);
+	public static final int ARTIFACT_CHALICE3    = xy(16, 24, 12, 15);
+	public static final int ARTIFACT_SANDALS     = xy(1, 25, 16, 6);
+	public static final int ARTIFACT_SHOES       = xy(2, 25, 16, 6);
+	public static final int ARTIFACT_BOOTS       = xy(3, 25, 16, 9);
+	public static final int ARTIFACT_GREAVES     = xy(4, 25, 16, 14);
+	public static final int ARTIFACT_ROSE1       = xy(5, 25, 14, 14);
+	public static final int ARTIFACT_ROSE2       = xy(6, 25, 14, 14);
+	public static final int ARTIFACT_ROSE3       = xy(7, 25, 14, 14);
+	public static final int ARTIFACT_TOME        = xy(8, 25, 14, 16);
+	public static final int ARTIFACT_KEY         = xy(9, 25, 8, 16);
 
+	public static final int RAT_SKULL            = xy(1, 26, 16, 11);
+	public static final int PARCHMENT_SCRAP      = xy(2, 26, 10, 14);
+	public static final int PETRIFIED_SEED       = xy(3, 26, 9, 9);
+	public static final int EXOTIC_CRYSTALS      = xy(4, 26, 15, 13);
+	public static final int MOSSY_CLUMP          = xy(5, 26, 12, 11);
+	public static final int SUNDIAL              = xy(6, 26, 16, 12);
+	public static final int CLOVER               = xy(7, 26, 11, 15);
+	public static final int TRAP_MECHANISM       = xy(8, 26, 13, 15);
+	public static final int MIMIC_TOOTH          = xy(9, 26, 8, 15);
+	public static final int WONDROUS_RESIN       = xy(10, 26, 12, 11);
+	public static final int EYE_OF_NEWT          = xy(11, 26, 12, 12);
+	public static final int SALT_CUBE            = xy(12, 26, 12, 13);
+	public static final int BLOOD_VIAL           = xy(13, 26, 6, 15);
+	public static final int OBLIVION_SHARD       = xy(14, 26, 7, 14);
+	public static final int CHAOTIC_CENSER       = xy(15, 26, 13, 15);
+	public static final int FERRET_TUFT          = xy(16, 26, 16, 15);
+	public static final int SPYGLASS             = xy(1, 27, 15, 15);
 
-	private static final int WANDS              =                           xy(1, 22);  //16 slots
-	public static final int WAND_MAGIC_MISSILE  = WANDS+0;
-	public static final int WAND_FIREBOLT       = WANDS+1;
-	public static final int WAND_FROST          = WANDS+2;
-	public static final int WAND_LIGHTNING      = WANDS+3;
-	public static final int WAND_DISINTEGRATION = WANDS+4;
-	public static final int WAND_PRISMATIC_LIGHT= WANDS+5;
-	public static final int WAND_CORROSION      = WANDS+6;
-	public static final int WAND_LIVING_EARTH   = WANDS+7;
-	public static final int WAND_BLAST_WAVE     = WANDS+8;
-	public static final int WAND_CORRUPTION     = WANDS+9;
-	public static final int WAND_WARDING        = WANDS+10;
-	public static final int WAND_REGROWTH       = WANDS+11;
-	public static final int WAND_TRANSFUSION    = WANDS+12;
-	public static final int WAND_PETRIFICATION  = WANDS+13;
-	static {
-		for (int i = WANDS; i < WANDS+16; i++)
-			assignItemRect(i, 14, 14);
-	}
+	public static final int SCROLL_KAUNAN        = xy(1, 28, 15, 14);
+	public static final int SCROLL_SOWILO        = xy(2, 28, 15, 14);
+	public static final int SCROLL_LAGUZ         = xy(3, 28, 15, 14);
+	public static final int SCROLL_YNGVI         = xy(4, 28, 15, 14);
+	public static final int SCROLL_GYFU          = xy(5, 28, 15, 14);
+	public static final int SCROLL_RAIDO         = xy(6, 28, 15, 14);
+	public static final int SCROLL_ISAZ          = xy(7, 28, 15, 14);
+	public static final int SCROLL_MANNAZ        = xy(8, 28, 15, 14);
+	public static final int SCROLL_NAUDIZ        = xy(9, 28, 15, 14);
+	public static final int SCROLL_BERKANAN      = xy(10, 28, 15, 14);
+	public static final int SCROLL_ODAL          = xy(11, 28, 15, 14);
+	public static final int SCROLL_TIWAZ         = xy(12, 28, 15, 14);
+	public static final int SCROLL_MAGIC_MAP     = xy(15, 28, 16, 14);
+	public static final int DUNGEON_BLUEPRINT    = xy(16, 28, 16, 14);
+	public static final int ARCANE_RESIN         = xy(3, 8, 12, 11);
 
-	private static final int RINGS          =                               xy(1, 23);  //16 slots
-	public static final int RING_GARNET     = RINGS+0;
-	public static final int RING_RUBY       = RINGS+1;
-	public static final int RING_TOPAZ      = RINGS+2;
-	public static final int RING_EMERALD    = RINGS+3;
-	public static final int RING_ONYX       = RINGS+4;
-	public static final int RING_OPAL       = RINGS+5;
-	public static final int RING_TOURMALINE = RINGS+6;
-	public static final int RING_SAPPHIRE   = RINGS+7;
-	public static final int RING_AMETHYST   = RINGS+8;
-	public static final int RING_QUARTZ     = RINGS+9;
-	public static final int RING_AGATE      = RINGS+10;
-	public static final int RING_DIAMOND    = RINGS+11;
-	public static final int RING_ZIRCON     = RINGS+12;
-	static {
-		for (int i = RINGS; i < RINGS+16; i++)
-			assignItemRect(i, 8, 10);
-	}
+	public static final int EXOTIC_KAUNAN        = xy(1, 29, 15, 14);
+	public static final int EXOTIC_SOWILO        = xy(2, 29, 15, 14);
+	public static final int EXOTIC_LAGUZ         = xy(3, 29, 15, 14);
+	public static final int EXOTIC_YNGVI         = xy(4, 29, 15, 14);
+	public static final int EXOTIC_GYFU          = xy(5, 29, 15, 14);
+	public static final int EXOTIC_RAIDO         = xy(6, 29, 15, 14);
+	public static final int EXOTIC_ISAZ          = xy(7, 29, 15, 14);
+	public static final int EXOTIC_MANNAZ        = xy(8, 29, 15, 14);
+	public static final int EXOTIC_NAUDIZ        = xy(9, 29, 15, 14);
+	public static final int EXOTIC_BERKANAN      = xy(10, 29, 15, 14);
+	public static final int EXOTIC_ODAL          = xy(11, 29, 15, 14);
+	public static final int EXOTIC_TIWAZ         = xy(12, 29, 15, 14);
 
-	private static final int ARTIFACTS          =                            xy(1, 24);  //32 slots
-	public static final int ARTIFACT_CLOAK      = ARTIFACTS+0;
-	public static final int ARTIFACT_ARMBAND    = ARTIFACTS+1;
-	public static final int ARTIFACT_CAPE       = ARTIFACTS+2;
-	public static final int ARTIFACT_TALISMAN   = ARTIFACTS+3;
-	public static final int ARTIFACT_HOURGLASS  = ARTIFACTS+4;
-	public static final int ARTIFACT_TOOLKIT    = ARTIFACTS+5;
-	public static final int ARTIFACT_SPELLBOOK  = ARTIFACTS+6;
-	public static final int ARTIFACT_BEACON     = ARTIFACTS+7;
-	public static final int ARTIFACT_CHAINS     = ARTIFACTS+8;
-	public static final int ARTIFACT_HORN1      = ARTIFACTS+9;
-	public static final int ARTIFACT_HORN2      = ARTIFACTS+10;
-	public static final int ARTIFACT_HORN3      = ARTIFACTS+11;
-	public static final int ARTIFACT_HORN4      = ARTIFACTS+12;
-	public static final int ARTIFACT_CHALICE1   = ARTIFACTS+13;
-	public static final int ARTIFACT_CHALICE2   = ARTIFACTS+14;
-	public static final int ARTIFACT_CHALICE3   = ARTIFACTS+15;
-	public static final int ARTIFACT_SANDALS    = ARTIFACTS+16;
-	public static final int ARTIFACT_SHOES      = ARTIFACTS+17;
-	public static final int ARTIFACT_BOOTS      = ARTIFACTS+18;
-	public static final int ARTIFACT_GREAVES    = ARTIFACTS+19;
-	public static final int ARTIFACT_ROSE1      = ARTIFACTS+20;
-	public static final int ARTIFACT_ROSE2      = ARTIFACTS+21;
-	public static final int ARTIFACT_ROSE3      = ARTIFACTS+22;
-	public static final int ARTIFACT_TOME       = ARTIFACTS+23;
-	public static final int ARTIFACT_KEY        = ARTIFACTS+24;
-	static{
-		assignItemRect(ARTIFACT_CLOAK,      9,  15);
-		assignItemRect(ARTIFACT_ARMBAND,    16, 13);
-		assignItemRect(ARTIFACT_CAPE,       16, 14);
-		assignItemRect(ARTIFACT_TALISMAN,   15, 13);
-		assignItemRect(ARTIFACT_HOURGLASS,  13, 16);
-		assignItemRect(ARTIFACT_TOOLKIT,    15, 13);
-		assignItemRect(ARTIFACT_SPELLBOOK,  13, 16);
-		assignItemRect(ARTIFACT_BEACON,     16, 16);
-		assignItemRect(ARTIFACT_CHAINS,     16, 16);
-		assignItemRect(ARTIFACT_HORN1,      15, 15);
-		assignItemRect(ARTIFACT_HORN2,      15, 15);
-		assignItemRect(ARTIFACT_HORN3,      15, 15);
-		assignItemRect(ARTIFACT_HORN4,      15, 15);
-		assignItemRect(ARTIFACT_CHALICE1,   12, 15);
-		assignItemRect(ARTIFACT_CHALICE2,   12, 15);
-		assignItemRect(ARTIFACT_CHALICE3,   12, 15);
-		assignItemRect(ARTIFACT_SANDALS,    16, 6 );
-		assignItemRect(ARTIFACT_SHOES,      16, 6 );
-		assignItemRect(ARTIFACT_BOOTS,      16, 9 );
-		assignItemRect(ARTIFACT_GREAVES,    16, 14);
-		assignItemRect(ARTIFACT_ROSE1,      14, 14);
-		assignItemRect(ARTIFACT_ROSE2,      14, 14);
-		assignItemRect(ARTIFACT_ROSE3,      14, 14);
-		assignItemRect(ARTIFACT_TOME,       14, 16);
-		assignItemRect(ARTIFACT_KEY,        8,  16);
-	}
+	public static final int STONE_AGGRESSION     = xy(1, 30, 14, 12);
+	public static final int STONE_AUGMENTATION   = xy(2, 30, 14, 12);
+	public static final int STONE_FEAR           = xy(3, 30, 14, 12);
+	public static final int STONE_BLAST          = xy(4, 30, 14, 12);
+	public static final int STONE_BLINK          = xy(5, 30, 14, 12);
+	public static final int STONE_CLAIRVOYANCE   = xy(6, 30, 14, 12);
+	public static final int STONE_SLEEP          = xy(7, 30, 14, 12);
+	public static final int STONE_DETECT         = xy(8, 30, 14, 12);
+	public static final int STONE_ENCHANT        = xy(9, 30, 14, 12);
+	public static final int STONE_FLOCK          = xy(10, 30, 14, 12);
+	public static final int STONE_INTUITION      = xy(11, 30, 14, 12);
+	public static final int STONE_SHOCK          = xy(12, 30, 14, 12);
 
-	private static final int TRINKETS        =                               xy(1, 26);  //32 slots
-	public static final int RAT_SKULL       = TRINKETS+0;
-	public static final int PARCHMENT_SCRAP = TRINKETS+1;
-	public static final int PETRIFIED_SEED  = TRINKETS+2;
-	public static final int EXOTIC_CRYSTALS = TRINKETS+3;
-	public static final int MOSSY_CLUMP     = TRINKETS+4;
-	public static final int SUNDIAL         = TRINKETS+5;
-	public static final int CLOVER          = TRINKETS+6;
-	public static final int TRAP_MECHANISM  = TRINKETS+7;
-	public static final int MIMIC_TOOTH     = TRINKETS+8;
-	public static final int WONDROUS_RESIN  = TRINKETS+9;
-	public static final int EYE_OF_NEWT     = TRINKETS+10;
-	public static final int SALT_CUBE       = TRINKETS+11;
-	public static final int BLOOD_VIAL      = TRINKETS+12;
-	public static final int OBLIVION_SHARD  = TRINKETS+13;
-	public static final int CHAOTIC_CENSER  = TRINKETS+14;
-	public static final int FERRET_TUFT     = TRINKETS+15;
-	public static final int SPYGLASS        = TRINKETS+16;
-	static{
-		assignItemRect(RAT_SKULL,       16, 11);
-		assignItemRect(PARCHMENT_SCRAP, 10, 14);
-		assignItemRect(PETRIFIED_SEED,   9,  9);
-		assignItemRect(EXOTIC_CRYSTALS, 15, 13);
-		assignItemRect(MOSSY_CLUMP,     12, 11);
-		assignItemRect(SUNDIAL,         16, 12);
-		assignItemRect(CLOVER,          11, 15);
-		assignItemRect(TRAP_MECHANISM,  13, 15);
-		assignItemRect(MIMIC_TOOTH,     8,  15);
-		assignItemRect(WONDROUS_RESIN,  12, 11);
-		assignItemRect(EYE_OF_NEWT,     12, 12);
-		assignItemRect(SALT_CUBE,       12, 13);
-		assignItemRect(BLOOD_VIAL,      6,  15);
-		assignItemRect(OBLIVION_SHARD,  7,  14);
-		assignItemRect(CHAOTIC_CENSER,  13, 15);
-		assignItemRect(FERRET_TUFT,     16, 15);
-		assignItemRect(SPYGLASS,        15, 15);
-	}
+	public static final int POTION_CRIMSON       = xy(1, 31, 12, 14);
+	public static final int POTION_AMBER         = xy(2, 31, 12, 14);
+	public static final int POTION_GOLDEN        = xy(3, 31, 12, 14);
+	public static final int POTION_JADE          = xy(4, 31, 12, 14);
+	public static final int POTION_TURQUOISE     = xy(5, 31, 12, 14);
+	public static final int POTION_AZURE         = xy(6, 31, 12, 14);
+	public static final int POTION_INDIGO        = xy(7, 31, 12, 14);
+	public static final int POTION_MAGENTA       = xy(8, 31, 12, 14);
+	public static final int POTION_BISTRE        = xy(9, 31, 12, 14);
+	public static final int POTION_CHARCOAL      = xy(10, 31, 12, 14);
+	public static final int POTION_SILVER        = xy(11, 31, 12, 14);
+	public static final int POTION_IVORY         = xy(12, 31, 12, 14);
+	public static final int LIQUID_METAL         = xy(14, 31, 8, 15);
 
-	private static final int SCROLLS        =                               xy(1, 28);  //16 slots
-	public static final int SCROLL_KAUNAN   = SCROLLS+0;
-	public static final int SCROLL_SOWILO   = SCROLLS+1;
-	public static final int SCROLL_LAGUZ    = SCROLLS+2;
-	public static final int SCROLL_YNGVI    = SCROLLS+3;
-	public static final int SCROLL_GYFU     = SCROLLS+4;
-	public static final int SCROLL_RAIDO    = SCROLLS+5;
-	public static final int SCROLL_ISAZ     = SCROLLS+6;
-	public static final int SCROLL_MANNAZ   = SCROLLS+7;
-	public static final int SCROLL_NAUDIZ   = SCROLLS+8;
-	public static final int SCROLL_BERKANAN = SCROLLS+9;
-	public static final int SCROLL_ODAL     = SCROLLS+10;
-	public static final int SCROLL_TIWAZ    = SCROLLS+11;
-	public static final int SCROLL_MAGIC_MAP= SCROLLS+14;
-	public static final int DUNGEON_BLUEPRINT=SCROLLS+15;
+	public static final int EXOTIC_CRIMSON       = xy(1, 32, 12, 13);
+	public static final int EXOTIC_AMBER         = xy(2, 32, 12, 13);
+	public static final int EXOTIC_GOLDEN        = xy(3, 32, 12, 13);
+	public static final int EXOTIC_JADE          = xy(4, 32, 12, 13);
+	public static final int EXOTIC_TURQUOISE     = xy(5, 32, 12, 13);
+	public static final int EXOTIC_AZURE         = xy(6, 32, 12, 13);
+	public static final int EXOTIC_INDIGO        = xy(7, 32, 12, 13);
+	public static final int EXOTIC_MAGENTA       = xy(8, 32, 12, 13);
+	public static final int EXOTIC_BISTRE        = xy(9, 32, 12, 13);
+	public static final int EXOTIC_CHARCOAL      = xy(10, 32, 12, 13);
+	public static final int EXOTIC_SILVER        = xy(11, 32, 12, 13);
+	public static final int EXOTIC_IVORY         = xy(12, 32, 12, 13);
 
-	public static final int ARCANE_RESIN    = xy(3, 8);
-	static {
-		for (int i = SCROLLS; i < SCROLLS+16; i++)
-			assignItemRect(i, 15, 14);
-		assignItemRect(SCROLL_MAGIC_MAP, 16, 14);
-		assignItemRect(DUNGEON_BLUEPRINT, 16, 14);
-		assignItemRect(ARCANE_RESIN   , 12, 11);
-	}
-	
-	private static final int EXOTIC_SCROLLS =                               xy(1, 29);  //16 slots
-	public static final int EXOTIC_KAUNAN   = EXOTIC_SCROLLS+0;
-	public static final int EXOTIC_SOWILO   = EXOTIC_SCROLLS+1;
-	public static final int EXOTIC_LAGUZ    = EXOTIC_SCROLLS+2;
-	public static final int EXOTIC_YNGVI    = EXOTIC_SCROLLS+3;
-	public static final int EXOTIC_GYFU     = EXOTIC_SCROLLS+4;
-	public static final int EXOTIC_RAIDO    = EXOTIC_SCROLLS+5;
-	public static final int EXOTIC_ISAZ     = EXOTIC_SCROLLS+6;
-	public static final int EXOTIC_MANNAZ   = EXOTIC_SCROLLS+7;
-	public static final int EXOTIC_NAUDIZ   = EXOTIC_SCROLLS+8;
-	public static final int EXOTIC_BERKANAN = EXOTIC_SCROLLS+9;
-	public static final int EXOTIC_ODAL     = EXOTIC_SCROLLS+10;
-	public static final int EXOTIC_TIWAZ    = EXOTIC_SCROLLS+11;
-	static {
-		for (int i = EXOTIC_SCROLLS; i < EXOTIC_SCROLLS+16; i++)
-			assignItemRect(i, 15, 14);
-	}
-	
-	private static final int STONES             =                           xy(1, 30);  //16 slots
-	public static final int STONE_AGGRESSION    = STONES+0;
-	public static final int STONE_AUGMENTATION  = STONES+1;
-	public static final int STONE_FEAR          = STONES+2;
-	public static final int STONE_BLAST         = STONES+3;
-	public static final int STONE_BLINK         = STONES+4;
-	public static final int STONE_CLAIRVOYANCE  = STONES+5;
-	public static final int STONE_SLEEP         = STONES+6;
-	public static final int STONE_DETECT        = STONES+7;
-	public static final int STONE_ENCHANT       = STONES+8;
-	public static final int STONE_FLOCK         = STONES+9;
-	public static final int STONE_INTUITION     = STONES+10;
-	public static final int STONE_SHOCK         = STONES+11;
-	static {
-		for (int i = STONES; i < STONES+16; i++)
-			assignItemRect(i, 14, 12);
-	}
+	public static final int SEED_ROTBERRY        = xy(1, 33, 10, 10);
+	public static final int SEED_FIREBLOOM       = xy(2, 33, 10, 10);
+	public static final int SEED_SWIFTTHISTLE    = xy(3, 33, 10, 10);
+	public static final int SEED_SUNGRASS        = xy(4, 33, 10, 10);
+	public static final int SEED_ICECAP          = xy(5, 33, 10, 10);
+	public static final int SEED_STORMVINE       = xy(6, 33, 10, 10);
+	public static final int SEED_SORROWMOSS      = xy(7, 33, 10, 10);
+	public static final int SEED_MAGEROYAL       = xy(8, 33, 10, 10);
+	public static final int SEED_EARTHROOT       = xy(9, 33, 10, 10);
+	public static final int SEED_STARFLOWER      = xy(10, 33, 10, 10);
+	public static final int SEED_FADELEAF        = xy(11, 33, 10, 10);
+	public static final int SEED_BLINDWEED       = xy(12, 33, 10, 10);
 
-	private static final int POTIONS        =                               xy(1, 31);  //16 slots
-	public static final int POTION_CRIMSON  = POTIONS+0;
-	public static final int POTION_AMBER    = POTIONS+1;
-	public static final int POTION_GOLDEN   = POTIONS+2;
-	public static final int POTION_JADE     = POTIONS+3;
-	public static final int POTION_TURQUOISE= POTIONS+4;
-	public static final int POTION_AZURE    = POTIONS+5;
-	public static final int POTION_INDIGO   = POTIONS+6;
-	public static final int POTION_MAGENTA  = POTIONS+7;
-	public static final int POTION_BISTRE   = POTIONS+8;
-	public static final int POTION_CHARCOAL = POTIONS+9;
-	public static final int POTION_SILVER   = POTIONS+10;
-	public static final int POTION_IVORY    = POTIONS+11;
+	public static final int BREW_INFERNAL        = xy(1, 34, 11, 13);
+	public static final int BREW_BLIZZARD        = xy(2, 34, 11, 13);
+	public static final int BREW_SHOCKING        = xy(3, 34, 12, 14);
+	public static final int BREW_CAUSTIC         = xy(4, 34, 12, 14);
+	public static final int BREW_AQUA            = xy(5, 34, 9, 11);
+	public static final int BREW_UNSTABLE        = xy(6, 34, 11, 13);
+	public static final int BREW_STEAM           = xy(7, 34, 12, 14);
 
-	public static final int LIQUID_METAL    = POTIONS+13;
-	static {
-		for (int i = POTIONS; i < POTIONS+16; i++)
-			assignItemRect(i, 12, 14);
-		assignItemRect(LIQUID_METAL,    8, 15);
-	}
-	
-	private static final int EXOTIC_POTIONS =                               xy(1, 32);  //16 slots
-	public static final int EXOTIC_CRIMSON  = EXOTIC_POTIONS+0;
-	public static final int EXOTIC_AMBER    = EXOTIC_POTIONS+1;
-	public static final int EXOTIC_GOLDEN   = EXOTIC_POTIONS+2;
-	public static final int EXOTIC_JADE     = EXOTIC_POTIONS+3;
-	public static final int EXOTIC_TURQUOISE= EXOTIC_POTIONS+4;
-	public static final int EXOTIC_AZURE    = EXOTIC_POTIONS+5;
-	public static final int EXOTIC_INDIGO   = EXOTIC_POTIONS+6;
-	public static final int EXOTIC_MAGENTA  = EXOTIC_POTIONS+7;
-	public static final int EXOTIC_BISTRE   = EXOTIC_POTIONS+8;
-	public static final int EXOTIC_CHARCOAL = EXOTIC_POTIONS+9;
-	public static final int EXOTIC_SILVER   = EXOTIC_POTIONS+10;
-	public static final int EXOTIC_IVORY    = EXOTIC_POTIONS+11;
-	static {
-		for (int i = EXOTIC_POTIONS; i < EXOTIC_POTIONS+16; i++)
-			assignItemRect(i, 12, 13);
-	}
+	public static final int ELIXIR_HONEY         = xy(1, 35, 12, 14);
+	public static final int ELIXIR_AQUA          = xy(2, 35, 12, 14);
+	public static final int ELIXIR_MIGHT         = xy(3, 35, 12, 14);
+	public static final int ELIXIR_DRAGON        = xy(4, 35, 12, 14);
+	public static final int ELIXIR_TOXIC         = xy(5, 35, 12, 14);
+	public static final int ELIXIR_ICY           = xy(6, 35, 12, 14);
+	public static final int ELIXIR_ARCANE        = xy(7, 35, 12, 14);
+	public static final int ELIXIR_FEATHER       = xy(8, 35, 12, 14);
+	public static final int ELIXIR_KINETIC       = xy(9, 35, 12, 14);
+	public static final int ELIXIR_HEARING       = xy(10, 35, 12, 14);
 
-	private static final int SEEDS              =                           xy(1, 33);  //16 slots
-	public static final int SEED_ROTBERRY       = SEEDS+0;
-	public static final int SEED_FIREBLOOM      = SEEDS+1;
-	public static final int SEED_SWIFTTHISTLE   = SEEDS+2;
-	public static final int SEED_SUNGRASS       = SEEDS+3;
-	public static final int SEED_ICECAP         = SEEDS+4;
-	public static final int SEED_STORMVINE      = SEEDS+5;
-	public static final int SEED_SORROWMOSS     = SEEDS+6;
-	public static final int SEED_MAGEROYAL = SEEDS+7;
-	public static final int SEED_EARTHROOT      = SEEDS+8;
-	public static final int SEED_STARFLOWER     = SEEDS+9;
-	public static final int SEED_FADELEAF       = SEEDS+10;
-	public static final int SEED_BLINDWEED      = SEEDS+11;
-	static{
-		for (int i = SEEDS; i < SEEDS+16; i++)
-			assignItemRect(i, 10, 10);
-	}
-	
-	private static final int BREWS          =                               xy(1, 34);  //8 slots
-	public static final int BREW_INFERNAL   = BREWS+0;
-	public static final int BREW_BLIZZARD   = BREWS+1;
-	public static final int BREW_SHOCKING   = BREWS+2;
-	public static final int BREW_CAUSTIC    = BREWS+3;
-	public static final int BREW_AQUA       = BREWS+4;
-	public static final int BREW_UNSTABLE   = BREWS+5;
-	public static final int BREW_STEAM      = BREWS+6;
-	
-	private static final int ELIXIRS        =                               xy(1, 35);  //10 slots
-	public static final int ELIXIR_HONEY    = ELIXIRS+0;
-	public static final int ELIXIR_AQUA     = ELIXIRS+1;
-	public static final int ELIXIR_MIGHT    = ELIXIRS+2;
-	public static final int ELIXIR_DRAGON   = ELIXIRS+3;
-	public static final int ELIXIR_TOXIC    = ELIXIRS+4;
-	public static final int ELIXIR_ICY      = ELIXIRS+5;
-	public static final int ELIXIR_ARCANE   = ELIXIRS+6;
-	public static final int ELIXIR_FEATHER  = ELIXIRS+7;
-	public static final int ELIXIR_KINETIC  = ELIXIRS+8;
-	public static final int ELIXIR_HEARING  = ELIXIRS+9;
-	static{
-		for (int i = BREWS; i < BREWS+7; i++)
-			assignItemRect(i, 12, 14);
-		for (int i = ELIXIRS; i < ELIXIRS+10; i++)
-			assignItemRect(i, 12, 14);
+	public static final int WILD_ENERGY          = xy(1, 36, 6, 15);
+	public static final int PHASE_SHIFT          = xy(2, 36, 12, 10);
+	public static final int TELE_GRAB            = xy(3, 36, 10, 10);
+	public static final int UNSTABLE_SPELL       = xy(4, 36, 12, 13);
+	public static final int CURSE_INFUSE         = xy(5, 36, 10, 16);
+	public static final int MAGIC_INFUSE         = xy(6, 36, 10, 14);
+	public static final int ALCHEMIZE            = xy(7, 36, 12, 12);
+	public static final int RECYCLE              = xy(8, 36, 12, 13);
+	public static final int RECLAIM_TRAP         = xy(9, 36, 14, 11);
+	public static final int RETURN_BEACON        = xy(10, 36, 8, 16);
+	public static final int SUMMON_ELE           = xy(11, 36, 8, 16);
+	public static final int SUMMON_ELE_FIRE      = xy(12, 36, 8, 16);
+	public static final int SUMMON_ELE_FROST     = xy(13, 36, 8, 16);
+	public static final int SUMMON_ELE_SHOCK     = xy(14, 36, 8, 16);
+	public static final int SUMMON_ELE_CHAOS     = xy(15, 36, 8, 16);
+	public static final int BLINDING_CRYSTAL     = xy(16, 36, 16, 16);
 
-		assignItemRect(BREW_INFERNAL,   11, 13);
-		assignItemRect(BREW_BLIZZARD,   11, 13);
-		assignItemRect(BREW_UNSTABLE,   11, 13);
-		assignItemRect(BREW_AQUA,        9, 11);
-	}
-	
-	private static final int SPELLS         =                               xy(1, 36);  //16 slots
-	public static final int WILD_ENERGY     = SPELLS+0;
-	public static final int PHASE_SHIFT     = SPELLS+1;
-	public static final int TELE_GRAB       = SPELLS+2;
-	public static final int UNSTABLE_SPELL  = SPELLS+3;
-	public static final int CURSE_INFUSE    = SPELLS+4;
-	public static final int MAGIC_INFUSE    = SPELLS+5;
-	public static final int ALCHEMIZE       = SPELLS+6;
-	public static final int RECYCLE         = SPELLS+7;
-	public static final int RECLAIM_TRAP    = SPELLS+8;
-	public static final int RETURN_BEACON   = SPELLS+9;
-	public static final int SUMMON_ELE      = SPELLS+10;
-	public static final int SUMMON_ELE_FIRE = SPELLS+11;
-	public static final int SUMMON_ELE_FROST= SPELLS+12;
-	public static final int SUMMON_ELE_SHOCK= SPELLS+13;
-	public static final int SUMMON_ELE_CHAOS= SPELLS+14;
-	public static final int BLINDING_CRYSTAL= SPELLS+15;
+	public static final int MEAT                 = xy(1, 37, 15, 11);
+	public static final int STEAK                = xy(2, 37, 15, 11);
+	public static final int STEWED               = xy(3, 37, 15, 11);
+	public static final int OVERPRICED           = xy(4, 37, 14, 11);
+	public static final int CARPACCIO            = xy(5, 37, 15, 11);
+	public static final int RATION               = xy(6, 37, 16, 12);
+	public static final int PASTY                = xy(7, 37, 16, 11);
+	public static final int MEAT_PIE             = xy(8, 37, 16, 12);
+	public static final int BLANDFRUIT           = xy(9, 37, 9, 12);
+	public static final int BLAND_CHUNKS         = xy(10, 37, 14, 6);
+	public static final int BERRY                = xy(11, 37, 9, 11);
+	public static final int PHANTOM_MEAT         = xy(12, 37, 15, 11);
+	public static final int SUPPLY_RATION        = xy(13, 37, 16, 12);
 
-	static{
-		assignItemRect(WILD_ENERGY,     6, 15);
-		assignItemRect(PHASE_SHIFT,     12, 10);
-		assignItemRect(TELE_GRAB,       10, 10);
-		assignItemRect(UNSTABLE_SPELL,  12, 13);
+	public static final int STEAMED_FISH         = xy(1, 38, 16, 12);
+	public static final int FISH_LEFTOVER        = xy(2, 38, 16, 12);
+	public static final int CHOC_AMULET          = xy(3, 38, 16, 16);
+	public static final int EASTER_EGG           = xy(4, 38, 12, 14);
+	public static final int RAINBOW_POTION       = xy(5, 38, 12, 14);
+	public static final int SHATTERED_CAKE       = xy(6, 38, 14, 13);
+	public static final int PUMPKIN_PIE          = xy(7, 38, 16, 12);
+	public static final int VANILLA_CAKE         = xy(8, 38, 14, 13);
+	public static final int CANDY_CANE           = xy(9, 38, 13, 16);
+	public static final int SPARKLING_POTION     = xy(10, 38, 7, 16);
 
-		assignItemRect(CURSE_INFUSE,    10, 16);
-		assignItemRect(MAGIC_INFUSE,    10, 14);
-		assignItemRect(ALCHEMIZE,       12, 12);
-		assignItemRect(RECYCLE,         12, 13);
+	public static final int DUST                 = xy(2, 39, 12, 11);
+	public static final int CANDLE               = xy(3, 39, 12, 12);
+	public static final int EMBER                = xy(4, 39, 12, 11);
+	public static final int PICKAXE              = xy(5, 39, 14, 14);
+	public static final int ORE                  = xy(6, 39, 15, 15);
+	public static final int TOKEN                = xy(7, 39, 12, 12);
+	public static final int BLOB                 = xy(8, 39, 10, 9);
+	public static final int SHARD                = xy(9, 39, 8, 10);
+	public static final int ESCAPE               = xy(10, 39, 8, 16);
+	public static final int STATUE               = xy(11, 39, 10, 16);
 
-		assignItemRect(RECLAIM_TRAP,    14, 11);
-		assignItemRect(RETURN_BEACON,    8, 16);
-		assignItemRect(SUMMON_ELE,       8, 16);
-		assignItemRect(SUMMON_ELE_FIRE,  8, 16);
-		assignItemRect(SUMMON_ELE_FROST, 8, 16);
-		assignItemRect(SUMMON_ELE_SHOCK, 8, 16);
-		assignItemRect(SUMMON_ELE_CHAOS, 8, 16);
-	}
-	
-	private static final int FOOD       =                                   xy(1, 37);  //16 slots
-	public static final int MEAT            = FOOD+0;
-	public static final int STEAK           = FOOD+1;
-	public static final int STEWED          = FOOD+2;
-	public static final int OVERPRICED      = FOOD+3;
-	public static final int CARPACCIO       = FOOD+4;
-	public static final int RATION          = FOOD+5;
-	public static final int PASTY           = FOOD+6;
-	public static final int MEAT_PIE        = FOOD+7;
-	public static final int BLANDFRUIT      = FOOD+8;
-	public static final int BLAND_CHUNKS    = FOOD+9;
-	public static final int BERRY           = FOOD+10;
-	public static final int PHANTOM_MEAT    = FOOD+11;
-	public static final int SUPPLY_RATION   = FOOD+12;
-	static{
-		assignItemRect(MEAT,            15, 11);
-		assignItemRect(STEAK,           15, 11);
-		assignItemRect(STEWED,          15, 11);
-		assignItemRect(OVERPRICED,      14, 11);
-		assignItemRect(CARPACCIO,       15, 11);
-		assignItemRect(RATION,          16, 12);
-		assignItemRect(PASTY,           16, 11);
-		assignItemRect(MEAT_PIE,        16, 12);
-		assignItemRect(BLANDFRUIT,      9,  12);
-		assignItemRect(BLAND_CHUNKS,    14,  6);
-		assignItemRect(BERRY,           9,  11);
-		assignItemRect(PHANTOM_MEAT,    15, 11);
-		assignItemRect(SUPPLY_RATION,   16, 12);
-	}
+	public static final int WATERSKIN            = xy(1, 40, 16, 14);
+	public static final int BACKPACK             = xy(2, 40, 16, 16);
+	public static final int POUCH                = xy(3, 40, 14, 15);
+	public static final int HOLDER               = xy(4, 40, 16, 16);
+	public static final int BANDOLIER            = xy(5, 40, 15, 16);
+	public static final int HOLSTER              = xy(6, 40, 15, 16);
+	public static final int VIAL                 = xy(7, 40, 12, 12);
+	public static final int MAGIC_POCKET         = xy(8, 40, 16, 16);
 
-	private static final int HOLIDAY_FOOD   =                               xy(1, 38);  //16 slots
-	public static final int STEAMED_FISH    = HOLIDAY_FOOD+0;
-	public static final int FISH_LEFTOVER   = HOLIDAY_FOOD+1;
-	public static final int CHOC_AMULET     = HOLIDAY_FOOD+2;
-	public static final int EASTER_EGG      = HOLIDAY_FOOD+3;
-	public static final int RAINBOW_POTION  = HOLIDAY_FOOD+4;
-	public static final int SHATTERED_CAKE  = HOLIDAY_FOOD+5;
-	public static final int PUMPKIN_PIE     = HOLIDAY_FOOD+6;
-	public static final int VANILLA_CAKE    = HOLIDAY_FOOD+7;
-	public static final int CANDY_CANE      = HOLIDAY_FOOD+8;
-	public static final int SPARKLING_POTION= HOLIDAY_FOOD+9;
-	static{
-		assignItemRect(STEAMED_FISH,    16, 12);
-		assignItemRect(FISH_LEFTOVER,   16, 12);
-		assignItemRect(CHOC_AMULET,     16, 16);
-		assignItemRect(EASTER_EGG,      12, 14);
-		assignItemRect(RAINBOW_POTION,  12, 14);
-		assignItemRect(SHATTERED_CAKE,  14, 13);
-		assignItemRect(PUMPKIN_PIE,     16, 12);
-		assignItemRect(VANILLA_CAKE,    14, 13);
-		assignItemRect(CANDY_CANE,      13, 16);
-		assignItemRect(SPARKLING_POTION, 7, 16);
-	}
+	public static final int GUIDE_PAGE           = xy(1, 41, 10, 11);
+	public static final int ALCH_PAGE            = xy(2, 41, 10, 11);
+	public static final int SEWER_PAGE           = xy(3, 41, 10, 11);
+	public static final int PRISON_PAGE          = xy(4, 41, 10, 11);
+	public static final int CAVES_PAGE           = xy(5, 41, 10, 11);
+	public static final int CITY_PAGE            = xy(6, 41, 10, 11);
+	public static final int HALLS_PAGE           = xy(7, 41, 10, 11);
 
-	private static final int QUEST  =                                       xy(1, 39);  //16 slots
-	public static final int DUST    = QUEST+1;
-	public static final int CANDLE  = QUEST+2;
-	public static final int EMBER   = QUEST+3;
-	public static final int PICKAXE = QUEST+4;
-	public static final int ORE     = QUEST+5;
-	public static final int TOKEN   = QUEST+6;
-	public static final int BLOB    = QUEST+7;
-	public static final int SHARD   = QUEST+8;
-	public static final int ESCAPE  = QUEST+9;
-	public static final int STATUE  = QUEST+10;
-	static{
-		assignItemRect(DUST,    12, 11);
-		assignItemRect(CANDLE,  12, 12);
-		assignItemRect(EMBER,   12, 11);
-		assignItemRect(PICKAXE, 14, 14);
-		assignItemRect(ORE,     15, 15);
-		assignItemRect(TOKEN,   12, 12);
-		assignItemRect(BLOB,    10,  9);
-		assignItemRect(SHARD,    8, 10);
-		assignItemRect(ESCAPE,   8, 16);
-		assignItemRect(STATUE,  10, 16);
-	}
-
-	private static final int BAGS       =                                   xy(1, 40);  //16 slots
-	public static final int WATERSKIN   = BAGS+0;
-	public static final int BACKPACK    = BAGS+1;
-	public static final int POUCH       = BAGS+2;
-	public static final int HOLDER      = BAGS+3;
-	public static final int BANDOLIER   = BAGS+4;
-	public static final int HOLSTER     = BAGS+5;
-	public static final int VIAL        = BAGS+6;
-	public static final int MAGIC_POCKET = VIAL+1; // the cell immediately right of the dew vial
-	static{
-		assignItemRect(WATERSKIN,   16, 14);
-		assignItemRect(BACKPACK,    16, 16);
-		assignItemRect(POUCH,       14, 15);
-		assignItemRect(HOLDER,      16, 16);
-		assignItemRect(BANDOLIER,   15, 16);
-		assignItemRect(HOLSTER,     15, 16);
-		assignItemRect(VIAL,        12, 12);
-		assignItemRect(MAGIC_POCKET, 16, 16);
-	}
-
-	private static final int DOCUMENTS  =                                   xy(1, 41);  //16 slots
-	public static final int GUIDE_PAGE  = DOCUMENTS+0;
-	public static final int ALCH_PAGE   = DOCUMENTS+1;
-	public static final int SEWER_PAGE  = DOCUMENTS+2;
-	public static final int PRISON_PAGE = DOCUMENTS+3;
-	public static final int CAVES_PAGE  = DOCUMENTS+4;
-	public static final int CITY_PAGE   = DOCUMENTS+5;
-	public static final int HALLS_PAGE  = DOCUMENTS+6;
-	static{
-		assignItemRect(GUIDE_PAGE,  10, 11);
-		assignItemRect(ALCH_PAGE,   10, 11);
-		assignItemRect(SEWER_PAGE,  10, 11);
-		assignItemRect(PRISON_PAGE, 10, 11);
-		assignItemRect(CAVES_PAGE,  10, 11);
-		assignItemRect(CITY_PAGE,   10, 11);
-		assignItemRect(HALLS_PAGE,  10, 11);
-	}
-
-	//for smaller 8x8 icons that often accompany an item sprite
+	// Smaller icons shown alongside item sprites.
 	public static class Icons {
 
-		private static final int WIDTH = 16;
 		public static final int SIZE = 8;
+		public static final TextureFilm film = new TextureFilm(Assets.Sprites.ITEM_ICONS);
 
-		public static TextureFilm film = new TextureFilm( Assets.Sprites.ITEM_ICONS, SIZE, SIZE );
-
-		private static int xy(int x, int y){
-			x -= 1; y -= 1;
-			return x + WIDTH*y;
+		private static int xy(int column, int row, int width, int height){
+			int id = cellId(column, row);
+			int x = (column - 1) * SIZE;
+			int y = (row - 1) * SIZE;
+			film.add(id, x, y, x + width, y + height);
+			return id;
 		}
 
-		private static void assignIconRect( int item, int width, int height ){
-			int x = (item % WIDTH) * SIZE;
-			int y = (item / WIDTH) * SIZE;
-			film.add( item, x, y, x+width, y+height);
-		}
+		public static final int RING_ACCURACY        = xy(1, 1, 7, 7);
+		public static final int RING_ARCANA          = xy(2, 1, 7, 7);
+		public static final int RING_ELEMENTS        = xy(3, 1, 7, 7);
+		public static final int RING_ENERGY          = xy(4, 1, 7, 5);
+		public static final int RING_EVASION         = xy(5, 1, 7, 7);
+		public static final int RING_FORCE           = xy(6, 1, 5, 6);
+		public static final int RING_FUROR           = xy(7, 1, 7, 6);
+		public static final int RING_HASTE           = xy(8, 1, 6, 6);
+		public static final int RING_MIGHT           = xy(9, 1, 7, 7);
+		public static final int RING_SHARPSHOOT      = xy(10, 1, 7, 7);
+		public static final int RING_TENACITY        = xy(11, 1, 6, 6);
+		public static final int RING_WEALTH          = xy(12, 1, 7, 6);
+		public static final int RING_SPELLPOWER      = xy(13, 1, 8, 8);
 
-		private static final int RINGS          =                            xy(1, 1);  //16 slots
-		public static final int RING_ACCURACY   = RINGS+0;
-		public static final int RING_ARCANA     = RINGS+1;
-		public static final int RING_ELEMENTS   = RINGS+2;
-		public static final int RING_ENERGY     = RINGS+3;
-		public static final int RING_EVASION    = RINGS+4;
-		public static final int RING_FORCE      = RINGS+5;
-		public static final int RING_FUROR      = RINGS+6;
-		public static final int RING_HASTE      = RINGS+7;
-		public static final int RING_MIGHT      = RINGS+8;
-		public static final int RING_SHARPSHOOT = RINGS+9;
-		public static final int RING_TENACITY   = RINGS+10;
-		public static final int RING_WEALTH     = RINGS+11;
-		public static final int RING_SPELLPOWER = RINGS+12;
-		static {
-			assignIconRect( RING_ACCURACY,      7, 7 );
-			assignIconRect( RING_ARCANA,        7, 7 );
-			assignIconRect( RING_ELEMENTS,      7, 7 );
-			assignIconRect( RING_ENERGY,        7, 5 );
-			assignIconRect( RING_EVASION,       7, 7 );
-			assignIconRect( RING_FORCE,         5, 6 );
-			assignIconRect( RING_FUROR,         7, 6 );
-			assignIconRect( RING_HASTE,         6, 6 );
-			assignIconRect( RING_MIGHT,         7, 7 );
-			assignIconRect( RING_SHARPSHOOT,    7, 7 );
-			assignIconRect( RING_TENACITY,      6, 6 );
-			assignIconRect( RING_WEALTH,        7, 6 );
-			assignIconRect( RING_SPELLPOWER,    8, 8 );
-		}
+		public static final int SCROLL_UPGRADE       = xy(1, 3, 7, 7);
+		public static final int SCROLL_IDENTIFY      = xy(2, 3, 4, 7);
+		public static final int SCROLL_REMCURSE      = xy(3, 3, 7, 7);
+		public static final int SCROLL_MIRRORIMG     = xy(4, 3, 7, 5);
+		public static final int SCROLL_RECHARGE      = xy(5, 3, 7, 5);
+		public static final int SCROLL_TELEPORT      = xy(6, 3, 7, 7);
+		public static final int SCROLL_LULLABY       = xy(7, 3, 7, 6);
+		public static final int SCROLL_MAGICMAP      = xy(8, 3, 7, 7);
+		public static final int SCROLL_RAGE          = xy(9, 3, 6, 6);
+		public static final int SCROLL_RETRIB        = xy(10, 3, 5, 6);
+		public static final int SCROLL_TERROR        = xy(11, 3, 5, 7);
+		public static final int SCROLL_TRANSMUTE     = xy(12, 3, 7, 7);
 
-		                                                                                //16 free slots
+		public static final int SCROLL_ENCHANT       = xy(1, 4, 7, 7);
+		public static final int SCROLL_DIVINATE      = xy(2, 4, 7, 6);
+		public static final int SCROLL_ANTIMAGIC     = xy(3, 4, 7, 7);
+		public static final int SCROLL_PRISIMG       = xy(4, 4, 5, 7);
+		public static final int SCROLL_MYSTENRG      = xy(5, 4, 7, 5);
+		public static final int SCROLL_PASSAGE       = xy(6, 4, 5, 7);
+		public static final int SCROLL_SIREN         = xy(7, 4, 7, 6);
+		public static final int SCROLL_FORESIGHT     = xy(8, 4, 7, 5);
+		public static final int SCROLL_CHALLENGE     = xy(9, 4, 7, 7);
+		public static final int SCROLL_PSIBLAST      = xy(10, 4, 5, 6);
+		public static final int SCROLL_DREAD         = xy(11, 4, 5, 7);
+		public static final int SCROLL_METAMORPH     = xy(12, 4, 7, 7);
 
-		private static final int SCROLLS        =                            xy(1, 3);  //16 slots
-		public static final int SCROLL_UPGRADE  = SCROLLS+0;
-		public static final int SCROLL_IDENTIFY = SCROLLS+1;
-		public static final int SCROLL_REMCURSE = SCROLLS+2;
-		public static final int SCROLL_MIRRORIMG= SCROLLS+3;
-		public static final int SCROLL_RECHARGE = SCROLLS+4;
-		public static final int SCROLL_TELEPORT = SCROLLS+5;
-		public static final int SCROLL_LULLABY  = SCROLLS+6;
-		public static final int SCROLL_MAGICMAP = SCROLLS+7;
-		public static final int SCROLL_RAGE     = SCROLLS+8;
-		public static final int SCROLL_RETRIB   = SCROLLS+9;
-		public static final int SCROLL_TERROR   = SCROLLS+10;
-		public static final int SCROLL_TRANSMUTE= SCROLLS+11;
-		static {
-			assignIconRect( SCROLL_UPGRADE,     7, 7 );
-			assignIconRect( SCROLL_IDENTIFY,    4, 7 );
-			assignIconRect( SCROLL_REMCURSE,    7, 7 );
-			assignIconRect( SCROLL_MIRRORIMG,   7, 5 );
-			assignIconRect( SCROLL_RECHARGE,    7, 5 );
-			assignIconRect( SCROLL_TELEPORT,    7, 7 );
-			assignIconRect( SCROLL_LULLABY,     7, 6 );
-			assignIconRect( SCROLL_MAGICMAP,    7, 7 );
-			assignIconRect( SCROLL_RAGE,        6, 6 );
-			assignIconRect( SCROLL_RETRIB,      5, 6 );
-			assignIconRect( SCROLL_TERROR,      5, 7 );
-			assignIconRect( SCROLL_TRANSMUTE,   7, 7 );
-		}
+		public static final int POTION_STRENGTH      = xy(1, 6, 7, 7);
+		public static final int POTION_HEALING       = xy(2, 6, 6, 7);
+		public static final int POTION_MINDVIS       = xy(3, 6, 7, 5);
+		public static final int POTION_FROST         = xy(4, 6, 7, 7);
+		public static final int POTION_LIQFLAME      = xy(5, 6, 5, 7);
+		public static final int POTION_TOXICGAS      = xy(6, 6, 7, 7);
+		public static final int POTION_HASTE         = xy(7, 6, 6, 6);
+		public static final int POTION_INVIS         = xy(8, 6, 5, 7);
+		public static final int POTION_LEVITATE      = xy(9, 6, 6, 7);
+		public static final int POTION_PARAGAS       = xy(10, 6, 7, 7);
+		public static final int POTION_PURITY        = xy(11, 6, 5, 7);
+		public static final int POTION_EXP           = xy(12, 6, 7, 7);
 
-		private static final int EXOTIC_SCROLLS =                            xy(1, 4);  //16 slots
-		public static final int SCROLL_ENCHANT  = EXOTIC_SCROLLS+0;
-		public static final int SCROLL_DIVINATE = EXOTIC_SCROLLS+1;
-		public static final int SCROLL_ANTIMAGIC= EXOTIC_SCROLLS+2;
-		public static final int SCROLL_PRISIMG  = EXOTIC_SCROLLS+3;
-		public static final int SCROLL_MYSTENRG = EXOTIC_SCROLLS+4;
-		public static final int SCROLL_PASSAGE  = EXOTIC_SCROLLS+5;
-		public static final int SCROLL_SIREN    = EXOTIC_SCROLLS+6;
-		public static final int SCROLL_FORESIGHT= EXOTIC_SCROLLS+7;
-		public static final int SCROLL_CHALLENGE= EXOTIC_SCROLLS+8;
-		public static final int SCROLL_PSIBLAST = EXOTIC_SCROLLS+9;
-		public static final int SCROLL_DREAD    = EXOTIC_SCROLLS+10;
-		public static final int SCROLL_METAMORPH= EXOTIC_SCROLLS+11;
-		static {
-			assignIconRect( SCROLL_ENCHANT,     7, 7 );
-			assignIconRect( SCROLL_DIVINATE,    7, 6 );
-			assignIconRect( SCROLL_ANTIMAGIC,   7, 7 );
-			assignIconRect( SCROLL_PRISIMG,     5, 7 );
-			assignIconRect( SCROLL_MYSTENRG,    7, 5 );
-			assignIconRect( SCROLL_PASSAGE,     5, 7 );
-			assignIconRect( SCROLL_SIREN,       7, 6 );
-			assignIconRect( SCROLL_FORESIGHT,   7, 5 );
-			assignIconRect( SCROLL_CHALLENGE,   7, 7 );
-			assignIconRect( SCROLL_PSIBLAST,    5, 6 );
-			assignIconRect( SCROLL_DREAD,       5, 7 );
-			assignIconRect( SCROLL_METAMORPH,   7, 7 );
-		}
-
-		                                                                                //16 free slots
-
-		private static final int POTIONS        =                            xy(1, 6);  //16 slots
-		public static final int POTION_STRENGTH = POTIONS+0;
-		public static final int POTION_HEALING  = POTIONS+1;
-		public static final int POTION_MINDVIS  = POTIONS+2;
-		public static final int POTION_FROST    = POTIONS+3;
-		public static final int POTION_LIQFLAME = POTIONS+4;
-		public static final int POTION_TOXICGAS = POTIONS+5;
-		public static final int POTION_HASTE    = POTIONS+6;
-		public static final int POTION_INVIS    = POTIONS+7;
-		public static final int POTION_LEVITATE = POTIONS+8;
-		public static final int POTION_PARAGAS  = POTIONS+9;
-		public static final int POTION_PURITY   = POTIONS+10;
-		public static final int POTION_EXP      = POTIONS+11;
-		static {
-			assignIconRect( POTION_STRENGTH,    7, 7 );
-			assignIconRect( POTION_HEALING,     6, 7 );
-			assignIconRect( POTION_MINDVIS,     7, 5 );
-			assignIconRect( POTION_FROST,       7, 7 );
-			assignIconRect( POTION_LIQFLAME,    5, 7 );
-			assignIconRect( POTION_TOXICGAS,    7, 7 );
-			assignIconRect( POTION_HASTE,       6, 6 );
-			assignIconRect( POTION_INVIS,       5, 7 );
-			assignIconRect( POTION_LEVITATE,    6, 7 );
-			assignIconRect( POTION_PARAGAS,     7, 7 );
-			assignIconRect( POTION_PURITY,      5, 7 );
-			assignIconRect( POTION_EXP,         7, 7 );
-		}
-
-		private static final int EXOTIC_POTIONS =                            xy(1, 7);  //16 slots
-		public static final int POTION_MASTERY  = EXOTIC_POTIONS+0;
-		public static final int POTION_SHIELDING= EXOTIC_POTIONS+1;
-		public static final int POTION_MAGISIGHT= EXOTIC_POTIONS+2;
-		public static final int POTION_SNAPFREEZ= EXOTIC_POTIONS+3;
-		public static final int POTION_DRGBREATH= EXOTIC_POTIONS+4;
-		public static final int POTION_CORROGAS = EXOTIC_POTIONS+5;
-		public static final int POTION_STAMINA  = EXOTIC_POTIONS+6;
-		public static final int POTION_SHROUDFOG= EXOTIC_POTIONS+7;
-		public static final int POTION_STRMCLOUD= EXOTIC_POTIONS+8;
-		public static final int POTION_EARTHARMR= EXOTIC_POTIONS+9;
-		public static final int POTION_CLEANSE  = EXOTIC_POTIONS+10;
-		public static final int POTION_DIVINE   = EXOTIC_POTIONS+11;
-		static {
-			assignIconRect( POTION_MASTERY,     7, 7 );
-			assignIconRect( POTION_SHIELDING,   6, 6 );
-			assignIconRect( POTION_MAGISIGHT,   7, 5 );
-			assignIconRect( POTION_SNAPFREEZ,   7, 7 );
-			assignIconRect( POTION_DRGBREATH,   7, 7 );
-			assignIconRect( POTION_CORROGAS,    7, 7 );
-			assignIconRect( POTION_STAMINA,     6, 6 );
-			assignIconRect( POTION_SHROUDFOG,   7, 7 );
-			assignIconRect( POTION_STRMCLOUD,   7, 7 );
-			assignIconRect( POTION_EARTHARMR,   6, 6 );
-			assignIconRect( POTION_CLEANSE,     7, 7 );
-			assignIconRect( POTION_DIVINE,      7, 7 );
-		}
-
-		                                                                                //16 free slots
-
+		public static final int POTION_MASTERY       = xy(1, 7, 7, 7);
+		public static final int POTION_SHIELDING     = xy(2, 7, 6, 6);
+		public static final int POTION_MAGISIGHT     = xy(3, 7, 7, 5);
+		public static final int POTION_SNAPFREEZ     = xy(4, 7, 7, 7);
+		public static final int POTION_DRGBREATH     = xy(5, 7, 7, 7);
+		public static final int POTION_CORROGAS      = xy(6, 7, 7, 7);
+		public static final int POTION_STAMINA       = xy(7, 7, 6, 6);
+		public static final int POTION_SHROUDFOG     = xy(8, 7, 7, 7);
+		public static final int POTION_STRMCLOUD     = xy(9, 7, 7, 7);
+		public static final int POTION_EARTHARMR     = xy(10, 7, 6, 6);
+		public static final int POTION_CLEANSE       = xy(11, 7, 7, 7);
+		public static final int POTION_DIVINE        = xy(12, 7, 7, 7);
 	}
-
 }

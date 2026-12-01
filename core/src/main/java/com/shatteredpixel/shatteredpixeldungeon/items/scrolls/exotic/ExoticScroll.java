@@ -36,9 +36,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportat
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 
 public abstract class ExoticScroll extends Scroll {
@@ -46,7 +48,21 @@ public abstract class ExoticScroll extends Scroll {
 	
 	public static final LinkedHashMap<Class<?extends Scroll>, Class<?extends ExoticScroll>> regToExo = new LinkedHashMap<>();
 	public static final LinkedHashMap<Class<?extends ExoticScroll>, Class<?extends Scroll>> exoToReg = new LinkedHashMap<>();
+	private static final HashMap<Integer, Integer> exoticImages = new HashMap<>();
 	static{
+		exoticImages.put(ItemSpriteSheet.SCROLL_KAUNAN, ItemSpriteSheet.EXOTIC_KAUNAN);
+		exoticImages.put(ItemSpriteSheet.SCROLL_SOWILO, ItemSpriteSheet.EXOTIC_SOWILO);
+		exoticImages.put(ItemSpriteSheet.SCROLL_LAGUZ, ItemSpriteSheet.EXOTIC_LAGUZ);
+		exoticImages.put(ItemSpriteSheet.SCROLL_YNGVI, ItemSpriteSheet.EXOTIC_YNGVI);
+		exoticImages.put(ItemSpriteSheet.SCROLL_GYFU, ItemSpriteSheet.EXOTIC_GYFU);
+		exoticImages.put(ItemSpriteSheet.SCROLL_RAIDO, ItemSpriteSheet.EXOTIC_RAIDO);
+		exoticImages.put(ItemSpriteSheet.SCROLL_ISAZ, ItemSpriteSheet.EXOTIC_ISAZ);
+		exoticImages.put(ItemSpriteSheet.SCROLL_MANNAZ, ItemSpriteSheet.EXOTIC_MANNAZ);
+		exoticImages.put(ItemSpriteSheet.SCROLL_NAUDIZ, ItemSpriteSheet.EXOTIC_NAUDIZ);
+		exoticImages.put(ItemSpriteSheet.SCROLL_BERKANAN, ItemSpriteSheet.EXOTIC_BERKANAN);
+		exoticImages.put(ItemSpriteSheet.SCROLL_ODAL, ItemSpriteSheet.EXOTIC_ODAL);
+		exoticImages.put(ItemSpriteSheet.SCROLL_TIWAZ, ItemSpriteSheet.EXOTIC_TIWAZ);
+
 		regToExo.put(ScrollOfUpgrade.class, ScrollOfEnchantment.class);
 		exoToReg.put(ScrollOfEnchantment.class, ScrollOfUpgrade.class);
 
@@ -101,7 +117,7 @@ public abstract class ExoticScroll extends Scroll {
 	public void reset() {
 		super.reset();
 		if (handler != null && handler.contains(exoToReg.get(this.getClass()))) {
-			image = handler.image(exoToReg.get(this.getClass())) + 16;
+			image = exoticImages.get(handler.image(exoToReg.get(this.getClass())));
 			rune = handler.label(exoToReg.get(this.getClass()));
 		}
 	}

@@ -272,9 +272,9 @@ public class ItemSprite extends MovieClip {
 			return;
 		}
 		texture(Assets.Sprites.ITEMS);
-		frame( ItemSpriteSheet.film.get( image ));
+		frame( ItemSpriteSheet.Frames.film.get( image ));
 
-		float height = ItemSpriteSheet.film.height( image );
+		float height = ItemSpriteSheet.Frames.film.height( image );
 		//adds extra raise to very short items, so they are visible
 		if (height < 8f){
 			perspectiveRaise =  (5 + 8 - height) / 16f;
@@ -331,7 +331,7 @@ public class ItemSprite extends MovieClip {
 				if (gemPile.counts[i] <= 0) continue;
 				if (gemLayers[i] == null) {
 					gemLayers[i] = new Image(Assets.Sprites.ITEMS);
-					gemLayers[i].frame(ItemSpriteSheet.film.get(Gem.Type.values()[i].image));
+					gemLayers[i].frame(ItemSpriteSheet.Frames.film.get(Gem.Type.values()[i].image));
 				}
 				Image layer = gemLayers[i];
 				layer.camera = camera();
@@ -463,9 +463,8 @@ public class ItemSprite extends MovieClip {
 
 	public static int pick( int index, int x, int y ) {
 		SmartTexture tx = TextureCache.get( Assets.Sprites.ITEMS );
-		int rows = tx.width / SIZE;
-		int row = index / rows;
-		int col = index % rows;
+		int row = index >>> 16;
+		int col = index & 0xFFFF;
 		return tx.getPixel( col * SIZE + x, row * SIZE + y );
 	}
 	
