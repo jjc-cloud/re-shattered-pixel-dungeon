@@ -33,7 +33,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChaoticCenser;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
-import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 
 public class Regeneration extends Buff {
@@ -114,11 +115,16 @@ public class Regeneration extends Buff {
 				}
 
 				if (partialRegen >= 1) {
+					int previousHP = target.HP;
 					target.HP += (int)partialRegen;
 					partialRegen -= (int)partialRegen;
 					if (target.HP >= regencap()) {
 						target.HP = regencap();
 						((Hero) target).resting = false;
+					}
+					Hunger hunger = target.buff(Hunger.class);
+					if (hunger == null || hunger.icon() == BuffIndicator.NONE){
+						VialOfBlood.storeHealing((Hero) target, target.HP - previousHP);
 					}
 				}
 

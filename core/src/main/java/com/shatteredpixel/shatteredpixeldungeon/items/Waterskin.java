@@ -93,11 +93,6 @@ public class Waterskin extends Item {
 				//each drop is worth 5% of total health
 				float dropsNeeded = missingHealthPercent / 0.05f;
 
-				//we are getting extra heal value, scale back drops needed accordingly
-				if (dropsNeeded > 1.01f && VialOfBlood.delayBurstHealing()){
-					dropsNeeded /= VialOfBlood.totalHealMultiplier();
-				}
-
 				//add extra drops if we can gain shielding
 				int curShield = 0;
 				if (hero.buff(Barrier.class) != null) curShield = hero.buff(Barrier.class).shielding();
@@ -114,7 +109,9 @@ public class Waterskin extends Item {
 				int dropsToConsume = (int)Math.ceil(dropsNeeded - 0.01f);
 				dropsToConsume = (int)GameMath.gate(1, dropsToConsume, volume);
 
+				int previousHP = hero.HP;
 				if (Dewdrop.consumeDew(dropsToConsume, hero, true)){
+					VialOfBlood.storeHealing(hero, hero.HP - previousHP);
 					volume -= dropsToConsume;
 					Catalog.countUses(Dewdrop.class, dropsToConsume);
 

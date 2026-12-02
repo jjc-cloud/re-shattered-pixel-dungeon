@@ -52,16 +52,16 @@ public class PotionOfHealing extends Potion {
 	public void apply( Hero hero ) {
 		identify();
 		cure( hero );
-		heal( hero );
+		heal( hero, true );
 	}
 
-	public static void heal( Char ch ){
+	public static void heal( Char ch, boolean fromHealingPotion ){
 		if (ch == Dungeon.hero && Dungeon.isChallenged(Challenges.NO_HEALING)){
 			pharmacophobiaProc(Dungeon.hero);
 		} else {
 			//starts out healing 30 hp, equalizes with hero health total at level 11
 			Healing healing = Buff.affect(ch, Healing.class);
-			healing.setHeal((int) (0.8f * ch.HT + 14), 0.25f, 0, true);
+			healing.setHeal((int) (0.8f * ch.HT + 14), 0.25f, 0, fromHealingPotion);
 			if (ch == Dungeon.hero){
 				GLog.p( Messages.get(PotionOfHealing.class, "heal") );
 			}

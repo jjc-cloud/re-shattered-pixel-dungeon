@@ -44,7 +44,7 @@ public class ElixirOfHoneyedHealing extends Elixir {
 	@Override
 	public void apply(Hero hero) {
 		PotionOfHealing.cure(hero);
-		PotionOfHealing.heal(hero);
+		PotionOfHealing.heal(hero, false);
 		Buff.affect(hero, Hunger.class).satisfy(Hunger.HUNGRY/2f);
 		Talent.onFoodEaten(hero, Hunger.HUNGRY/2f, this);
 	}
@@ -59,7 +59,7 @@ public class ElixirOfHoneyedHealing extends Elixir {
 		Char ch = Actor.findChar(cell);
 		if (ch != null){
 			PotionOfHealing.cure(ch);
-			PotionOfHealing.heal(ch);
+			PotionOfHealing.heal(ch, false);
 			if (ch instanceof Bee && ch.alignment != curUser.alignment){
 				ch.alignment = Char.Alignment.ALLY;
 				((Bee)ch).setPotInfo(-1, null);

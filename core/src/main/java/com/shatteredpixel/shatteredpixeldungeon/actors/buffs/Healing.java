@@ -37,7 +37,7 @@ public class Healing extends Buff {
 	private float percentHealPerTick;
 	private int flatHealPerTick;
 
-	private int bloodVialLimitingLevel = -1;
+	private int potionHealingLeft;
 	
 	{
 		//unlike other buffs, this one acts after the hero and takes priority against other effects
@@ -50,16 +50,22 @@ public class Healing extends Buff {
 	@Override
 	public boolean act(){
 
+		int heal = healingThisTick();
 		if (target.HP < target.HT) {
-			target.HP = Math.min(target.HT, target.HP + healingThisTick());
+			int previousHP = target.HP;
+			target.HP = Math.min(target.HT, target.HP + heal);
+			if (target instanceof Hero && potionHealingLeft > 0){
+				VialOfBlood.storeHealing((Hero) target, Math.min(potionHealingLeft, target.HP - previousHP));
+			}
 
 			if (target.HP == target.HT && target instanceof Hero) {
 				((Hero) target).resting = false;
 			}
 		}
 
-		target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healingThisTick()), FloatingText.HEALING);
-		healingLeft -= healingThisTick();
+		target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
+		healingLeft -= heal;
+		potionHealingLeft = Math.max(0, potionHealingLeft - heal);
 		
 		if (healingLeft <= 0){
 			if (target instanceof Hero) {
@@ -77,9 +83,6 @@ public class Healing extends Buff {
 		int heal = (int)GameMath.gate(1,
 				Math.round(healingLeft * percentHealPerTick) + flatHealPerTick,
 				healingLeft);
-		if (bloodVialLimitingLevel != -1 && heal > VialOfBlood.maxHealPerTurn(bloodVialLimitingLevel)){
-			heal = VialOfBlood.maxHealPerTurn(bloodVialLimitingLevel);
-		}
 		return heal;
 	}
 
@@ -87,13 +90,8 @@ public class Healing extends Buff {
 		setHeal(amount, percentPerTick, flatPerTick, false);
 	}
 
-	public void setHeal(int amount, float percentPerTick, int flatPerTick, boolean applyVialEffect){
-		if (applyVialEffect && VialOfBlood.delayBurstHealing()){
-			amount = Math.round(amount*VialOfBlood.totalHealMultiplier());
-			bloodVialLimitingLevel = VialOfBlood.bloodVialLevel();
-		} else {
-			bloodVialLimitingLevel = -1;
-		}
+	public void setHeal(int amount, float percentPerTick, int flatPerTick, boolean fromHealingPotion){
+		if (fromHealingPotion) potionHealingLeft = Math.max(potionHealingLeft, amount);
 		//multiple sources of healing do not overlap, but do combine the best of their properties
 		healingLeft = Math.max(healingLeft, amount);
 		percentHealPerTick = Math.max(percentHealPerTick, percentPerTick);
@@ -114,7 +112,7 @@ public class Healing extends Buff {
 	private static final String PERCENT = "percent";
 	private static final String FLAT = "flat";
 
-	private static final String VIAL_LEVEL = "vial_level";
+	private static final String POTION_LEFT = "potion_left";
 	
 	@Override
 	public void storeInBundle(Bundle bundle) {
@@ -122,7 +120,7 @@ public class Healing extends Buff {
 		bundle.put(LEFT, healingLeft);
 		bundle.put(PERCENT, percentHealPerTick);
 		bundle.put(FLAT, flatHealPerTick);
-		bundle.put(VIAL_LEVEL, bloodVialLimitingLevel);
+		bundle.put(POTION_LEFT, potionHealingLeft);
 	}
 	
 	@Override
@@ -131,10 +129,7 @@ public class Healing extends Buff {
 		healingLeft = bundle.getInt(LEFT);
 		percentHealPerTick = bundle.getFloat(PERCENT);
 		flatHealPerTick = bundle.getInt(FLAT);
-		//pre-v4.0
-		if (bundle.contains(VIAL_LEVEL)){
-			bloodVialLimitingLevel = bundle.getInt(VIAL_LEVEL);
-		}
+		potionHealingLeft = bundle.getInt(POTION_LEFT);
 	}
 	
 	@Override

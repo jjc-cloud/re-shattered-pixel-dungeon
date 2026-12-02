@@ -77,7 +77,7 @@ public class RegrowthBomb extends Bomb {
 					if (ch.alignment == Dungeon.hero.alignment) {
 						//same as a healing potion
 						PotionOfHealing.cure(ch);
-						PotionOfHealing.heal(ch);
+						PotionOfHealing.heal(ch, false);
 					}
 			} else if ((t == Terrain.EMPTY || t == Terrain.EMPTY_DECO || t == Terrain.EMBERS
 						|| t == Terrain.GRASS || t == Terrain.FURROWED_GRASS || t == Terrain.HIGH_GRASS)

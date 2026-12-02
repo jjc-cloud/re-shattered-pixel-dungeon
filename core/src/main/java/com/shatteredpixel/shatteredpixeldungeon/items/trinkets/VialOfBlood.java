@@ -21,9 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
-import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.watabou.utils.Bundle;
 
 public class VialOfBlood extends Trinket {
 
@@ -34,58 +35,51 @@ public class VialOfBlood extends Trinket {
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this,
-					"stats_desc",
-					Messages.decimalFormat("#.##", 100*(totalHealMultiplier(buffedLvl())-1f)),
-					Integer.toString(maxHealPerTurn(buffedLvl())));
+			int level = Math.min(3, buffedLvl());
+			return Messages.get(this, "stats_desc", maxStoragePercent(level), storedHealing, healPerHit(level));
 		} else {
-			return Messages.get(this,
-					"typical_stats_desc",
-					Messages.decimalFormat("#.##", 100*(totalHealMultiplier(0)-1f)),
-					Integer.toString(maxHealPerTurn(0)));
+			return Messages.get(this, "typical_stats_desc", maxStoragePercent(0), healPerHit(0));
 		}
 	}
 
-	public static boolean delayBurstHealing(){
-		return trinketLevel(VialOfBlood.class) != -1;
-	}
+	private int storedHealing;
 
-	public static int bloodVialLevel(){
-		return trinketLevel(VialOfBlood.class);
-	}
-
-	public static float totalHealMultiplier(){
-		return totalHealMultiplier(trinketLevel(VialOfBlood.class));
-	}
-
-	public static float totalHealMultiplier(int level){
-		if (level == -1){
-			return 1;
-		} else {
-			return 1f + 0.125f*(level+1);
+	public static void storeHealing(Hero hero, int amount){
+		VialOfBlood vial = hero.belongings.getItem(VialOfBlood.class);
+		if (vial != null && amount > 0){
+			int tier = Math.min(3, vial.buffedLvl());
+			vial.storedHealing = Math.min(hero.HT * maxStoragePercent(tier) / 100, vial.storedHealing + amount);
 		}
 	}
 
-	public static int maxHealPerTurn(){
-		return maxHealPerTurn(trinketLevel(VialOfBlood.class));
+	public static void releaseHealing(Hero hero){
+		VialOfBlood vial = hero.belongings.getItem(VialOfBlood.class);
+		if (vial == null || vial.storedHealing <= 0) return;
+
+		int tier = Math.min(3, vial.buffedLvl());
+		vial.storedHealing = Math.min(vial.storedHealing, hero.HT * maxStoragePercent(tier) / 100);
+		int heal = Math.min(Math.min(vial.storedHealing, hero.HT - hero.HP), healPerHit(tier));
+		hero.HP += heal;
+		vial.storedHealing -= heal;
 	}
 
-	public static int maxHealPerTurn(int level){
-		int maxHP = Dungeon.hero == null ? 20 : Dungeon.hero.HT;
-		if (level == -1){
-			return maxHP;
-		} else {
-			switch (level){
-				case 0: default:
-					return 4 + Math.round(0.15f*maxHP);
-				case 1:
-					return 3 + Math.round(0.10f*maxHP);
-				case 2:
-					return 2 + Math.round(0.07f*maxHP);
-				case 3:
-					return 1 + Math.round(0.05f*maxHP);
-			}
-		}
+	@Override
+	public void storeInBundle(Bundle bundle){
+		super.storeInBundle(bundle);
+		bundle.put("stored_healing", storedHealing);
 	}
 
+	@Override
+	public void restoreFromBundle(Bundle bundle){
+		super.restoreFromBundle(bundle);
+		storedHealing = bundle.getInt("stored_healing");
+	}
+
+	private static int maxStoragePercent(int level){
+		return 25 * (level + 1);
+	}
+
+	private static int healPerHit(int level){
+		return (level + 1) / 2 + 1;
+	}
 }
