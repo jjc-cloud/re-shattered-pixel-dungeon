@@ -10,6 +10,7 @@ varying vec2 vUV;
 uniform sampler2D uTex;
 uniform vec2 uAspect;
 uniform float uProgress;
+uniform float uPhase;
 uniform float uColorOverlay;
 uniform vec4 uHero;
 
@@ -19,7 +20,7 @@ const float OUTER_COLOR_STRENGTH = 0.15;
 void main() {
     float strength = smoothstep(0.0, 0.16, uProgress)
             * (1.0 - smoothstep(0.76, 1.0, uProgress));
-    float phase = 9.0 * uProgress;
+    float phase = uPhase;
     if (uColorOverlay > 0.5) {
         vec2 fromHero = (vUV - uHero.xy) * uHero.zw;
         float distanceInTiles = length(fromHero);

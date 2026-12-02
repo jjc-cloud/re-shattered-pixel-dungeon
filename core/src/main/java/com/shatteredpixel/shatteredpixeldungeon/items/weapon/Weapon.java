@@ -649,6 +649,13 @@ abstract public class Weapon extends KindOfWeapon {
 
 		@SafeVarargs
 		public static Enchantment randomFor(Weapon weapon, int tier, Class<? extends Enchantment>... toIgnore) {
+			ArrayList<Class<?>> enchants = availableFor(weapon, tier);
+			enchants.removeAll(Arrays.asList(toIgnore));
+			if (enchants.isEmpty()) return randomFor(weapon);
+			return (Enchantment) Reflection.newInstance(Random.element(enchants));
+		}
+
+		public static ArrayList<Class<?>> availableFor(Weapon weapon, int tier) {
 			Class<?>[][] pool = weapon instanceof MissileWeapon || weapon instanceof SpiritBow
 					? missilePool : weaponPool;
 			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(pool[tier]));
@@ -657,9 +664,7 @@ abstract public class Weapon extends KindOfWeapon {
 				enchants.remove(Loyalty.class);
 				enchants.remove(Infinity.class);
 			}
-			enchants.removeAll(Arrays.asList(toIgnore));
-			if (enchants.isEmpty()) return randomFor(weapon);
-			return (Enchantment) Reflection.newInstance(Random.element(enchants));
+			return enchants;
 		}
 
 		@SuppressWarnings("unchecked")

@@ -53,45 +53,43 @@ public class ReShatteredChanges {
 	}
 
 	public static void add_v0_2_2_Changes(ArrayList<ChangeInfo> changeInfos) {
-	    ChangeInfo changes = new ChangeInfo("v0.2.2-beta1", true, "");
+		ChangeInfo changes = new ChangeInfo("v0.2.2", true, "");
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
-		changes = new ChangeInfo("新内容", false, null);
+		changes = new ChangeInfo("v0.2.2-beta2", false, null);
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
-		changes.addButton(new ChangeButton(ChangeIcons.V022_CAVE_STATUE, "矿洞地形改造",
+		changes.addButton(new ChangeButton(ChangeIcons.V071_HUNTRESS_HEROARM, "[增强]抵近射击",
+			"\n近距离使用投掷武器或灵能弓命中时，会将目标击退2格，击退效果有20回合的冷却时间。"));
+		changes.addButton(new ChangeButton(ChangeIcons.V035_WARRIOR_HEROARM, "[增强]战技强化",
+			"\n冲击的击退现在会在目标撞到障碍时造成碰撞伤害，并短暂麻痹目标。"));
+
+		changes = new ChangeInfo("v0.2.2-beta1", false, null);
+		changes.hardlight(Window.TITLE_COLOR);
+		changeInfos.add(changes);
+
+		changes.addButton(new ChangeButton(ChangeIcons.V022_CAVE_STATUE, "[新内容]矿洞地形改造",
 			"\n-移除了绝大部分的门。\n-现在房间之间通过钢铁架构连接。"
 		));
-		changes.addButton(new ChangeButton(ChangeIcons.V022_RING_ZIRCON, "奥法戒指",
+		changes.addButton(new ChangeButton(ChangeIcons.V022_RING_ZIRCON, "[新内容]奥法戒指",
 			"\n-新增奥法戒指，奥法戒指会提升法杖的伤害与效果。\n-现在诅咒戒指的诅咒效果由戒指本身的强度决定，越高品质的戒指诅咒效果越强力。"
 		));
-		changes.addButton(new ChangeButton(ChangeIcons.V061_BADGE, "新徽章",
+		changes.addButton(new ChangeButton(ChangeIcons.V061_BADGE, "[新内容]新徽章",
 			"\n-淡泊名利：不携带Yendor护符离开地牢。\n-一个隐藏成就。"
 		));
-
-
-		changes = new ChangeInfo("增强", false, null);
-		changes.hardlight(CharSprite.POSITIVE);
-		changeInfos.add(changes);
-
-		changes.addButton(new ChangeButton(ChangeIcons.V061_RING_GARNET, "狂怒戒指",
+		changes.addButton(new ChangeButton(ChangeIcons.V061_RING_GARNET, "[增强]狂怒戒指",
 				"\n狂怒戒指的强化效果由9.05%提升至12%。"));
-
-		changes = new ChangeInfo("改动", false, null);
-		changes.hardlight(CharSprite.WARNING);
-		changeInfos.add(changes);
-
-		changes.addButton(new ChangeButton(ChangeIcons.V23_ARROWS, "抗性与伤害分类",
+		changes.addButton(new ChangeButton(ChangeIcons.V23_ARROWS, "[改动]抗性与伤害分类",
 			"\n伤害与抗性分类更加清晰，不同单位的抗性有些许差异，赋予英雄不同的初始抗性。"));
-		changes.addButton(new ChangeButton(ChangeIcons.V030_MAGE_CLOTH, "法杖回收",
+		changes.addButton(new ChangeButton(ChangeIcons.V030_MAGE_CLOTH, "[改动]法杖回收",
 			"\n现在需要至少施法一次才可进行回收。"));
-		changes.addButton(new ChangeButton(ChangeIcons.V081_MISC, "杂项改动",
+		changes.addButton(new ChangeButton(ChangeIcons.V081_MISC, "[改动]杂项改动",
 			"\n-金属架构概率穿过投射物。\n-珠宝替换概率调整为20%。\n-添加了扭曲现实的视觉效果。\n-水晶门采用渐隐的方式显示。"
 			+ "\n-调整了部分矿洞区域的地形布局。"
 		));
-		changes.addButton(new ChangeButton(ChangeIcons.V061_BUGFIX, "bug修复",
+		changes.addButton(new ChangeButton(ChangeIcons.V061_BUGFIX, "[改动]bug修复",
 			"\n-修复水面无法淹没陷阱的问题。"));
 	}
 

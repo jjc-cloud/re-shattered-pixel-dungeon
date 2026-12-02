@@ -631,6 +631,24 @@ public class InterlevelScene extends PixelScene {
 
 	}
 
+	private void generatePriorMainFloors() throws IOException {
+		int targetDepth = Dungeon.depth;
+		int targetBranch = Dungeon.branch;
+		int lastFloor = targetBranch == 0 ? targetDepth - 1 : targetDepth;
+		try {
+			for (int floor = 1; floor <= lastFloor; floor++) {
+				if (Dungeon.levelHasBeenGenerated(floor, 0)) continue;
+				Dungeon.depth = floor;
+				Dungeon.branch = 0;
+				Dungeon.level = Dungeon.newLevel();
+				Dungeon.saveLevel(GamesInProgress.curSlot);
+			}
+		} finally {
+			Dungeon.depth = targetDepth;
+			Dungeon.branch = targetBranch;
+		}
+	}
+
 	private void descend() throws IOException {
 
 		if (Dungeon.hero == null) {
@@ -642,18 +660,7 @@ public class InterlevelScene extends PixelScene {
 			// if this happens, the games quickly generates all prior levels on branch 0 first,
 			// which ensures levelgen consistency with a regular game that was played to that depth.
 			if (DeviceCompat.isDebug() || (TestStart.ENABLED && Dungeon.isChallenged(Challenges.TEST_TIME))){
-				int trueDepth = Dungeon.depth;
-				int trueBranch = Dungeon.branch;
-				for (int i = 1; i < trueDepth + (trueBranch == 0 ? 0 : 1); i++){
-					if (!Dungeon.levelHasBeenGenerated(i, 0)){
-						Dungeon.depth = i;
-						Dungeon.branch = 0;
-						Dungeon.level = Dungeon.newLevel();
-						Dungeon.saveLevel(GamesInProgress.curSlot);
-					}
-				}
-				Dungeon.depth = trueDepth;
-				Dungeon.branch = trueBranch;
+				generatePriorMainFloors();
 			}
 
 			Level level = Dungeon.newLevel();
@@ -726,6 +733,7 @@ public class InterlevelScene extends PixelScene {
 		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
 			level = Dungeon.loadLevel( GamesInProgress.curSlot );
 		} else {
+			if (Dungeon.branch == 0) generatePriorMainFloors();
 			level = Dungeon.newLevel();
 		}
 

@@ -2,7 +2,9 @@ package com.shatteredpixel.shatteredpixeldungeon.effects;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.math.MathUtils;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.glscripts.Script;
 import com.watabou.glwrap.Blending;
@@ -24,6 +26,7 @@ public class RealityWarpScreen extends Gizmo {
 
 	private final boolean colorOverlay;
 	private Transmuting transition;
+	private float vertigoFade;
 	private Texture capture;
 	private Vertexbuffer quad;
 	private int captureWidth;
@@ -39,14 +42,31 @@ public class RealityWarpScreen extends Gizmo {
 
 	@Override
 	public void draw() {
-		if (transition == null) return;
-		float progress = transition.transitionProgress();
-		if (!transition.exists || progress >= 1f) {
-			transition = null;
+		float progress = 0f;
+		if (transition != null) {
+			progress = transition.transitionProgress();
+			if (!transition.exists || progress >= 1f) {
+				transition = null;
+				progress = 0f;
+			}
+		}
+
+		float phase = 9f * progress;
+		if (!colorOverlay) {
+			boolean hasVertigo = Dungeon.hero != null && Dungeon.hero.buff(Vertigo.class) != null;
+			float fadeStep = Game.elapsed / 0.6f;
+			vertigoFade = MathUtils.clamp(vertigoFade + (hasVertigo ? fadeStep : -fadeStep), 0f, 1f);
+			if (vertigoFade > 0f) {
+				// The shader reaches full strength at 16% transition progress.
+				progress = 0.16f * vertigoFade;
+				phase = (1.5f * Game.timeTotal) % PointF.PI2;
+			}
+		}
+		if (progress <= 0f) {
 			releaseGraphics();
 			return;
 		}
-		if (progress <= 0f || Dungeon.hero == null || Dungeon.hero.sprite == null) return;
+		if (Dungeon.hero == null || Dungeon.hero.sprite == null) return;
 
 		int width = Gdx.graphics.getBackBufferWidth();
 		int height = Gdx.graphics.getBackBufferHeight();
@@ -83,6 +103,7 @@ public class RealityWarpScreen extends Gizmo {
 		Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
 		WarpShader shader = Script.use(WarpShader.class);
 		shader.progress.value1f(progress);
+		shader.phase.value1f(phase);
 		shader.colorOverlay.value1f(colorOverlay ? 1f : 0f);
 		if (colorOverlay) {
 			Camera mapCamera = Camera.main;
@@ -122,6 +143,7 @@ public class RealityWarpScreen extends Gizmo {
 
 	public static class WarpShader extends NoosaScript {
 		private final Uniform progress = uniform("uProgress");
+		private final Uniform phase = uniform("uPhase");
 		private final Uniform colorOverlay = uniform("uColorOverlay");
 		private final Uniform aspect = uniform("uAspect");
 		private final Uniform hero = uniform("uHero");

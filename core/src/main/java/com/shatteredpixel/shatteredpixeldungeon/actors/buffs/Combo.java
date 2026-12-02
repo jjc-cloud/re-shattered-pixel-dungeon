@@ -376,7 +376,8 @@ public class Combo extends Buff implements ActionIndicator.Action {
 					trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
 					//knock them back along that ballistica, ensuring they don't fall into a pit
 					int dist = 2;
-					if (enemy.isAlive() && hero.pointsInTalent(Talent.ENHANCED_COMBO) >= 1) {
+					boolean enhanced = enemy.isAlive() && hero.pointsInTalent(Talent.ENHANCED_COMBO) >= 1;
+					if (enhanced) {
 						dist++;
 						Buff.prolong(enemy, Vertigo.class, 3);
 					} else if (!enemy.flying) {
@@ -387,7 +388,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 					}
 					if (!wasAlly) hit(enemy);
 					if (enemy.pos == oldPos) {
-						WandOfBlastWave.throwChar(enemy, trajectory, dist, true, false, hero);
+						WandOfBlastWave.throwChar(enemy, trajectory, dist, true, enhanced, hero);
 					}
 					break;
 				case PARRY:

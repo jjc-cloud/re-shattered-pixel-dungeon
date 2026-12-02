@@ -286,6 +286,16 @@ public enum Talent {
 		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / (15 - 5*Dungeon.hero.pointsInTalent(REJUVENATING_STEPS)), 1); }
 	};
 	public static class RejuvenatingStepsFurrow extends CounterBuff{{revivePersists = true;}};
+	public static class PointBlankCooldown extends FlavourBuff {
+		public static final float DURATION = 20f;
+		{ actPriority = HERO_PRIO + 1; }
+		@Override
+		public float visualcooldown() { return cooldown(); }
+		@Override
+		public int icon() { return BuffIndicator.POINT_BLANK; }
+		@Override
+		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / DURATION, 1); }
+	}
 	public static class SeerShotCooldown extends FlavourBuff{
 		public int icon() { return target.buff(RevealedArea.class) != null ? BuffIndicator.NONE : BuffIndicator.TIME; }
 		public void tintIcon(Image icon) { icon.hardlight(0.7f, 0.4f, 0.7f); }

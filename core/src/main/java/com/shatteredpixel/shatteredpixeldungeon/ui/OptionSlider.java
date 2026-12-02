@@ -36,6 +36,7 @@ public abstract class OptionSlider extends Component {
 	private PointerArea pointerArea;
 
 	private RenderedTextBlock title;
+	private RenderedTextBlock dragValue;
 	private RenderedTextBlock minTxt;
 	private RenderedTextBlock maxTxt;
 
@@ -43,6 +44,8 @@ public abstract class OptionSlider extends Component {
 	private int minVal;
 	private int maxVal;
 	private int selectedVal;
+	// Enable for controls whose change callback only updates the current selection.
+	public boolean changeOnDrag;
 
 	private NinePatch sliderNode;
 	private NinePatch BG;
@@ -103,6 +106,8 @@ public abstract class OptionSlider extends Component {
 		BG.alpha(0.5f);
 
 		add(title = PixelScene.renderTextBlock(9));
+		add(dragValue = PixelScene.renderTextBlock(7));
+		dragValue.visible = false;
 		add(this.minTxt = PixelScene.renderTextBlock(6));
 		add(this.maxTxt = PixelScene.renderTextBlock(6));
 
@@ -112,28 +117,34 @@ public abstract class OptionSlider extends Component {
 
 		pointerArea = new PointerArea(0, 0, 0, 0){
 			boolean pressed = false;
+			int initialValue;
 
 			@Override
 			protected void onPointerDown( PointerEvent event ) {
+				if (pressed) return;
 				pressed = true;
-				PointF p = camera().screenToCamera((int) event.current.x, (int) event.current.y);
-				sliderNode.x = GameMath.gate(sliderBG.x-2, p.x - sliderNode.width()/2, sliderBG.x+sliderBG.width()-2);
+				initialValue = selectedVal;
 				sliderNode.brightness(1.5f);
+				onDrag(event);
 			}
 
 			@Override
 			protected void onPointerUp( PointerEvent event ) {
 				if (pressed) {
-					PointF p = camera().screenToCamera((int) event.current.x, (int) event.current.y);
-					sliderNode.x = GameMath.gate(sliderBG.x - 2, p.x - sliderNode.width()/2, sliderBG.x + sliderBG.width() - 2);
+					if (event.type == PointerEvent.Type.CANCEL) {
+						boolean changed = selectedVal != initialValue;
+						selectedVal = initialValue;
+						if (changed && changeOnDrag) onChange();
+					} else {
+						onDrag(event);
+					}
 					sliderNode.resetColor();
-					
-					//sets the selected value
-					selectedVal = minVal + Math.round((sliderNode.x - x) / tickDist);
 					sliderNode.x = x + tickDist * (selectedVal - minVal) + 0.5f;
 					PixelScene.align(sliderNode);
-					onChange();
+					dragValue.visible = false;
+					title.visible = true;
 					pressed = false;
+					if (!changeOnDrag && event.type != PointerEvent.Type.CANCEL) onChange();
 				}
 			}
 
@@ -142,6 +153,20 @@ public abstract class OptionSlider extends Component {
 				if (pressed) {
 					PointF p = camera().screenToCamera((int) event.current.x, (int) event.current.y);
 					sliderNode.x = GameMath.gate(sliderBG.x - 2, p.x - sliderNode.width()/2, sliderBG.x + sliderBG.width() - 2);
+					int value = minVal + Math.round((sliderNode.x - x) / tickDist);
+					boolean changed = value != selectedVal;
+					selectedVal = value;
+					if (!title.text().isEmpty() && (changed || !dragValue.visible)) {
+						String label = Integer.toString(value);
+						if (value == minVal && !minTxt.text().isEmpty()) label = minTxt.text();
+						if (value == maxVal && !maxTxt.text().isEmpty()) label = maxTxt.text();
+						dragValue.text(label);
+						dragValue.setPos(OptionSlider.this.x + (OptionSlider.this.width - dragValue.width()) / 2, title.top());
+						PixelScene.align(dragValue);
+						title.visible = false;
+						dragValue.visible = true;
+					}
+					if (changed && changeOnDrag) onChange();
 				}
 			}
 		};

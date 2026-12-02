@@ -1,17 +1,19 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.watabou.noosa.Game;
 
 import java.util.ArrayList;
@@ -22,7 +24,7 @@ public class FloorTeleporter extends Item {
 	private static final String NEXT_FLOOR = "NEXT_FLOOR";
 	private static final String CHOOSE_FLOOR = "CHOOSE_FLOOR";
 	private static final int LAST_FLOOR = 26;
-	private static final int PAGE_SIZE = 5;
+	private static final int FLOORS_PER_ROW = 5;
 
 	{
 		image = ItemSpriteSheet.BEACON;
@@ -59,60 +61,44 @@ public class FloorTeleporter extends Item {
 				teleportTo(Dungeon.depth + 1);
 			}
 		} else if (CHOOSE_FLOOR.equals(action)) {
-			showFloors(visitedFloors(), 0);
+			showFloors();
 		}
 	}
 
-	private ArrayList<Integer> visitedFloors() {
-		ArrayList<Integer> floors = new ArrayList<>();
-		for (int depth = 1; depth <= Math.min(Statistics.deepestFloor, LAST_FLOOR); depth++) {
-			if (depth != Dungeon.depth && Dungeon.levelHasBeenGenerated(depth, 0)) {
-				floors.add(depth);
-			}
-		}
-		return floors;
-	}
+	private void showFloors() {
+		Window window = new Window();
+		int gap = 2;
+		int cellHeight = 16;
+		int cellWidth = Math.min(30, (PixelScene.uiCamera.width - 12 - (FLOORS_PER_ROW - 1) * gap) / FLOORS_PER_ROW);
+		int width = FLOORS_PER_ROW * (cellWidth + gap) - gap;
+		IconTitle title = new IconTitle(new ItemSprite(this), Messages.get(this, "prompt"));
+		title.setRect(0, 0, width, 0);
+		window.add(title);
 
-	private void showFloors(ArrayList<Integer> floors, int page) {
-		if (floors.isEmpty()) {
-			GLog.w(Messages.get(this, "no_visited"));
-			return;
-		}
-
-		int start = page * PAGE_SIZE;
-		int end = Math.min(start + PAGE_SIZE, floors.size());
-		ArrayList<String> options = new ArrayList<>();
-		for (int i = start; i < end; i++) {
-			options.add(Messages.get(this, "floor", floors.get(i)));
-		}
-		int previous = -1;
-		int next = -1;
-		if (page > 0) {
-			previous = options.size();
-			options.add(Messages.get(this, "previous"));
-		}
-		if (end < floors.size()) {
-			next = options.size();
-			options.add(Messages.get(this, "next"));
-		}
-		int cancel = options.size();
-		options.add(Messages.get(this, "cancel"));
-		int previousIndex = previous;
-		int nextIndex = next;
-
-		GameScene.show(new WndOptions(new ItemSprite(this), Messages.titleCase(name()),
-				Messages.get(this, "prompt"), options.toArray(new String[0])) {
-			@Override
-			protected void onSelect(int index) {
-				if (index == previousIndex) {
-					showFloors(floors, page - 1);
-				} else if (index == nextIndex) {
-					showFloors(floors, page + 1);
-				} else if (index != cancel) {
-					teleportTo(floors.get(start + index));
+		float top = title.bottom() + gap;
+		for (int index = 0; index < LAST_FLOOR; index++) {
+			final int floor = index + 1;
+			RedButton button = new RedButton(Integer.toString(floor)) {
+				@Override protected void onClick() {
+					window.hide();
+					teleportTo(floor);
 				}
+			};
+			button.setRect(index % FLOORS_PER_ROW * (cellWidth + gap), top + index / FLOORS_PER_ROW * (cellHeight + gap), cellWidth, cellHeight);
+			button.enable(Dungeon.branch != 0 || Dungeon.depth != floor);
+			window.add(button);
+		}
+
+		int rows = (LAST_FLOOR + FLOORS_PER_ROW - 1) / FLOORS_PER_ROW;
+		RedButton cancel = new RedButton(Messages.get(this, "cancel")) {
+			@Override protected void onClick() {
+				window.hide();
 			}
-		});
+		};
+		cancel.setRect(0, top + rows * (cellHeight + gap), width, cellHeight);
+		window.add(cancel);
+		window.resize(width, (int)Math.ceil(cancel.bottom()));
+		GameScene.show(window);
 	}
 
 	private void teleportTo(int depth) {

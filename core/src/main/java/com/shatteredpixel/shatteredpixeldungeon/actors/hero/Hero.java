@@ -143,6 +143,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfCha
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ThirteenLeafClover;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
@@ -581,6 +582,8 @@ public class Hero extends Char {
 	public boolean shoot( Char enemy, MissileWeapon wep ) {
 
 		attackTarget = enemy;
+		int origin = FrozenAttack.origin(this);
+		int targetPos = enemy.pos;
 		boolean wasEnemy = enemy.alignment == Alignment.ENEMY
 				|| (enemy instanceof Mimic && enemy.alignment == Alignment.NEUTRAL);
 
@@ -590,6 +593,14 @@ public class Hero extends Char {
 		boolean hit = attack( enemy );
 		Invisibility.dispel();
 		belongings.thrownWeapon = null;
+
+		if (hit && hasTalent(Talent.POINT_BLANK) && buff(Talent.PointBlankCooldown.class) == null
+				&& enemy.isAlive() && enemy.pos == targetPos && Dungeon.level.adjacent(origin, targetPos)) {
+			int direction = targetPos - origin;
+			Ballistica push = new Ballistica(targetPos, targetPos + direction, Ballistica.MAGIC_BOLT);
+			WandOfBlastWave.throwChar(enemy, push, 2, false, true, this);
+			Buff.affect(this, Talent.PointBlankCooldown.class, Talent.PointBlankCooldown.DURATION);
+		}
 
 		if (hit && subClass == HeroSubClass.GLADIATOR && wasEnemy){
 			Buff.affect( this, Combo.class ).hit( enemy );
@@ -1915,6 +1926,9 @@ public class Hero extends Char {
 		if (HP < healthBefore || shieldAfter < shieldBefore) {
 			for (TurnDamageTracker tracker : damageTrackers) tracker.onDamage();
 		}
+		if (!(src instanceof Hunger) && HP > 0){
+			VialOfBlood.releaseHealing(this);
+		}
 		if (effectiveDamage <= 0) return;
 
 		if (buff(Challenge.DuelParticipant.class) != null){
@@ -1926,9 +1940,6 @@ public class Hero extends Char {
 		float percentHP = 1 - ((HT - postHP) / (float)HT); //percent health after damage was taken
 		// The flash intensity increases primarily based on damage taken and secondarily on missing HP.
 		float flashIntensity = 0.25f * (percentDMG * percentDMG) / percentHP;
-		if (!(src instanceof Hunger) && HP > 0){
-			VialOfBlood.releaseHealing(this);
-		}
 		//if the intensity is very low don't flash at all
 		if (flashIntensity >= 0.05f){
 			flashIntensity = Math.min(1/3f, flashIntensity); //cap intensity at 1/3
