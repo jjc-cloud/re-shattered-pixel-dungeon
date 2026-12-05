@@ -473,6 +473,7 @@ public class DwarfKing extends Mob {
 			return;
 		} else if (phase == 3 && !(src instanceof Viscosity.DeferedDamage)){
 			if (dmg >= 0) {
+				dmg = applyWishedDamage(dmg, src);
 				Viscosity.DeferedDamage deferred = Buff.affect( this, Viscosity.DeferedDamage.class );
 				deferred.extend(dmg, domainDamageActor, domainDamageOrigin != null ? domainDamageOrigin : src, damageType(src));
 

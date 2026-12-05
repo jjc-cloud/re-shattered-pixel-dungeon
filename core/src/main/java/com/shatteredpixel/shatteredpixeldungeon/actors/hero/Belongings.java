@@ -31,7 +31,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindofMisc;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
@@ -81,10 +80,10 @@ public class Belongings implements Iterable<Item> {
 
 	public KindOfWeapon weapon = null;
 	public Armor armor = null;
-	public Artifact artifact = null;
+	public KindofMisc artifact = null;
 	public KindofMisc misc = null;
 	public KindofMisc extraMisc = null;
-	public Ring ring = null;
+	public KindofMisc ring = null;
 
 	//used when thrown weapons temporary become the current weapon
 	public KindOfWeapon thrownWeapon = null;
@@ -133,7 +132,7 @@ public class Belongings implements Iterable<Item> {
 		}
 	}
 
-	public Artifact artifact(){
+	public KindofMisc artifact(){
 		if (!lostInventory() || (artifact != null && artifact.keptThroughLostInventory())){
 			return artifact;
 		} else {
@@ -149,7 +148,7 @@ public class Belongings implements Iterable<Item> {
 		}
 	}
 
-	public Ring ring(){
+	public KindofMisc ring(){
 		if (!lostInventory() || (ring != null && ring.keptThroughLostInventory())){
 			return ring;
 		} else {
@@ -208,7 +207,7 @@ public class Belongings implements Iterable<Item> {
 		armor = (Armor)bundle.get( ARMOR );
 		if (armor() != null)        armor().activate( owner );
 
-		artifact = (Artifact) bundle.get(ARTIFACT);
+		artifact = (KindofMisc) bundle.get(ARTIFACT);
 		if (artifact() != null)     artifact().activate(owner);
 
 		misc = (KindofMisc) bundle.get(MISC);
@@ -216,7 +215,7 @@ public class Belongings implements Iterable<Item> {
 		extraMisc = (KindofMisc) bundle.get(EXTRA_MISC);
 		if (extraMisc() != null)    extraMisc().activate(owner);
 
-		ring = (Ring) bundle.get(RING);
+		ring = (KindofMisc) bundle.get(RING);
 		if (ring() != null)         ring().activate( owner );
 
 		secondWep = (KindOfWeapon) bundle.get(SECOND_WEP);
@@ -387,8 +386,8 @@ public class Belongings implements Iterable<Item> {
 			}
 		}
 		if (ring() != null) {
-			if (ShardOfOblivion.passiveIDDisabled()){
-				ring().setIDReady();
+			if (ring() instanceof Ring && ShardOfOblivion.passiveIDDisabled()){
+				((Ring) ring()).setIDReady();
 			} else {
 				ring().identify();
 				Badges.validateItemLevelAquired(ring());

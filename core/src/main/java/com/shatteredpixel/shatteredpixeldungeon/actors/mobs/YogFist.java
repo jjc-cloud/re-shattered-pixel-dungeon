@@ -463,6 +463,7 @@ public abstract class YogFist extends Mob {
 		protected void receiveDamage(int dmg, Object src) {
 			if (!isInvulnerable(damageSourceClass(src)) && !(src instanceof Viscosity.DeferedDamage)){
 				if (dmg >= 0) {
+					dmg = applyWishedDamage(dmg, src);
 					Buff.affect(this, Viscosity.DeferedDamage.class).extend(dmg, domainDamageActor,
 							domainDamageOrigin != null ? domainDamageOrigin : src, damageType(src));
 					sprite.showStatus(CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", dmg));

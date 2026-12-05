@@ -105,6 +105,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.WishingRing;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Bulk;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
@@ -646,14 +647,18 @@ public abstract class Char extends Actor {
 	}
 
 	public static boolean hit( Char attacker, Char defender, float accMulti, boolean magic ) {
-		float acuStat = attacker.attackSkill( defender );
-		float defStat = defender.defenseSkill( attacker );
-
 		//攻击尝试本身就应中断动作，不能受“继续移动”对持续伤害的豁免影响。
 		//放在命中结果之前，普通闪避、必定闪避和远程法术未命中均会生效。
 		if (defender instanceof Hero){
 			((Hero) defender).interrupt();
 		}
+
+		if (attacker instanceof Hero && attacker.buff(WishingRing.Unstoppable.class) != null) {
+			hitMissIcon = -1;
+			return true;
+		}
+		float acuStat = attacker.attackSkill( defender );
+		float defStat = defender.defenseSkill( attacker );
 
 		//invisible chars always hit (for the hero this is surprise attacking)
 		if (attacker.invisible > 0 && attacker.canSurpriseAttack()){
@@ -979,6 +984,16 @@ public abstract class Char extends Actor {
 		if (!isAlive() && grim.qualifiesForBadge) Badges.validateGrimWeapon();
 	}
 
+	protected final int applyWishedDamage(int dmg, Object src) {
+		// Transfers retain the attacker but change the immediate source. Wards attack for themselves.
+		if (domainDamageActor instanceof Hero && domainDamageActor != this && domainDamageOrigin == src
+				&& (!(src instanceof Char) || src == domainDamageActor)) {
+			WishingRing.Unstoppable wish = domainDamageActor.buff(WishingRing.Unstoppable.class);
+			if (wish != null) return wish.empower(dmg);
+		}
+		return dmg;
+	}
+
 	protected void receiveDamage(int dmg, Object src) {
 
 		if (!isAlive() || dmg < 0) {
@@ -1002,6 +1017,8 @@ public abstract class Char extends Actor {
 			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 			return;
 		}
+
+		dmg = applyWishedDamage(dmg, src);
 
 		if (!trueDamage) dmg = shareLifeLinkDamage(dmg, src, type);
 

@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.TengusMask;
 import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
+import com.shatteredpixel.shatteredpixeldungeon.items.WishingRing;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
@@ -169,6 +170,7 @@ public enum Catalog {
 	TIPPED_DARTS,
 	BREWS_ELIXIRS,
 	SPELLS,
+	GEMS,
 	MISC_CONSUMABLES;
 
 	//tracks whether an item has been collected while identified
@@ -284,9 +286,11 @@ public enum Catalog {
 				ReclaimTrap.class, SummonElemental.class, BeaconOfReturning.class,
 				ExperimentalTengusMask.class, ExperimentalKingsCrown.class);
 
-		MISC_CONSUMABLES.addItems( Gold.class, Gem.class, EnergyCrystal.class, Dewdrop.class,
+		for (Gem.Type type : Gem.Type.values()) GEMS.addItems(type.entry);
+
+		MISC_CONSUMABLES.addItems( Gold.class, EnergyCrystal.class, Dewdrop.class,
 				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
-				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class,
+				TrinketCatalyst.class, Stylus.class, Torch.class, Honeypot.class, Ankh.class, WishingRing.class,
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, EscapeCrystal.class, DwarfToken.class, ImpStatue.class,
 				GooBlob.class, TengusMask.class, MetalShard.class, KingsCrown.class,
 				LiquidMetal.class, ArcaneResin.class,
@@ -321,6 +325,7 @@ public enum Catalog {
 		consumableCatalogs.add(TIPPED_DARTS);
 		consumableCatalogs.add(BREWS_ELIXIRS);
 		consumableCatalogs.add(SPELLS);
+		consumableCatalogs.add(GEMS);
 		consumableCatalogs.add(MISC_CONSUMABLES);
 	}
 	

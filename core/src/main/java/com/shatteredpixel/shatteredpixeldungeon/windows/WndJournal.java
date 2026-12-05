@@ -748,7 +748,7 @@ public class WndJournal extends WndTabbed {
 	private static void addGridItems( ScrollingGridPane grid, Collection<Class<?>> classes) {
 		for (Class<?> itemClass : classes) {
 
-			boolean seen = Catalog.isSeen(itemClass);;
+			boolean seen = Catalog.isSeen(itemClass);
 			ItemSprite sprite = null;
 			Image secondIcon = null;
 			String title = "";
@@ -757,8 +757,6 @@ public class WndJournal extends WndTabbed {
 			if (Item.class.isAssignableFrom(itemClass)) {
 
 				Item item = (Item) Reflection.newInstance(itemClass);
-				// 图鉴展示宝石堆的通用说明，不展示默认构造的一颗原石。
-				if (item instanceof Gem) item.quantity(0);
 
 				if (seen) {
 					if (item instanceof Ring) {
@@ -782,7 +780,7 @@ public class WndJournal extends WndTabbed {
 				} else {
 					title = Messages.titleCase( item.name() );
 					//some items don't include direct stats, generally when they're not applicable
-					if (item instanceof ClassArmor || item instanceof SpiritBow){
+					if (item instanceof ClassArmor || item instanceof SpiritBow || item instanceof Gem){
 						desc += item.desc();
 					} else {
 						desc += item.info();

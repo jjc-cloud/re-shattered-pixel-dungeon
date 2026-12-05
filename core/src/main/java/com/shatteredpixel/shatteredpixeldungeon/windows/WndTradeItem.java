@@ -257,9 +257,9 @@ public class WndTradeItem extends WndInfoItem {
 		hero.spend(-hero.cooldown());
 
 		new Gold( item.value() ).doPickUp( hero );
-		if (item instanceof Gem) Catalog.countUse(Gem.class);
-
-		if (shop != null){
+		if (item instanceof Gem) {
+			((Gem) item).recordSale();
+		} else if (shop != null){
 			shop.buybackItems.add(item);
 			while (shop.buybackItems.size() > Shopkeeper.MAX_BUYBACK_HISTORY){
 				shop.buybackItems.remove(0);

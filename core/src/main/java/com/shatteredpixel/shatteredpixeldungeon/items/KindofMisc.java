@@ -39,155 +39,94 @@ public abstract class KindofMisc extends EquipableItem {
 	@Override
 	public boolean doEquip(final Hero hero) {
 
-		boolean equipFull = false;
-		if ( this instanceof Artifact
-				&& hero.belongings.artifact != null
-				&& hero.belongings.misc != null){
+		final KindofMisc[] slots = {hero.belongings.artifact, hero.belongings.misc,
+				hero.belongings.ring, hero.belongings.extraMisc};
+		int count = hero.hasWeaponSlots() ? 3 : 4;
+		int preferred = this instanceof Ring ? 2 : 0;
+		int[] order = this instanceof ConsumableAccessory ? new int[]{1, 3, 0, 2}
+				: new int[]{preferred, 1, 3, 2 - preferred};
 
-			//see if we can re-arrange items first
-			if (hero.belongings.misc instanceof Ring && hero.belongings.ring == null){
-				hero.belongings.ring = (Ring) hero.belongings.misc;
-				hero.belongings.misc = null;
-			} else if (hero.belongings.extraMisc instanceof Ring && hero.belongings.ring == null) {
-				hero.belongings.ring = (Ring) hero.belongings.extraMisc;
-				hero.belongings.extraMisc = null;
+		// For each possible vacancy, find the slot this item can occupy.
+		// A compatible equipped item can move into that vacancy to make room.
+		int[] destinations = new int[count];
+		for (int vacancy = 0; vacancy < count; vacancy++) {
+			destinations[vacancy] = -1;
+			if (fitsSlot(vacancy)) {
+				destinations[vacancy] = vacancy;
 			} else {
-				equipFull = true;
-			}
-		} else if (this instanceof Ring
-				&& hero.belongings.misc != null
-				&& hero.belongings.ring != null){
-
-			//see if we can re-arrange items first
-			if (hero.belongings.misc instanceof Artifact && hero.belongings.artifact == null){
-				hero.belongings.artifact = (Artifact) hero.belongings.misc;
-				hero.belongings.misc = null;
-			} else if (hero.belongings.extraMisc instanceof Artifact && hero.belongings.artifact == null) {
-				hero.belongings.artifact = (Artifact) hero.belongings.extraMisc;
-				hero.belongings.extraMisc = null;
-			} else {
-				equipFull = true;
-			}
-		}
-
-		boolean extraSlot = !hero.hasWeaponSlots();
-		if (extraSlot && hero.belongings.extraMisc == null) equipFull = false;
-		if (equipFull) {
-
-			final KindofMisc[] miscs = new KindofMisc[extraSlot ? 4 : 3];
-			miscs[0] = hero.belongings.artifact;
-			miscs[1] = hero.belongings.misc;
-			miscs[2] = hero.belongings.ring;
-			if (extraSlot) miscs[3] = hero.belongings.extraMisc;
-
-			final boolean[] enabled = new boolean[miscs.length];
-			enabled[0] = miscs[0] != null;
-			enabled[1] = miscs[1] != null;
-			enabled[2] = miscs[2] != null;
-			if (extraSlot) enabled[3] = miscs[3] != null;
-
-			//force swapping with the same type of item if 2x of that type is already present
-			if (this instanceof Ring && hero.belongings.misc instanceof Ring
-					&& !(hero.belongings.extraMisc instanceof Artifact)){
-				enabled[0] = false; //disable artifact
-			} else if (this instanceof Artifact && hero.belongings.misc instanceof Artifact
-					&& !(hero.belongings.extraMisc instanceof Ring)){
-				enabled[2] = false; //disable ring
-			}
-
-			String[] names = new String[miscs.length];
-			for (int i = 0; i < miscs.length; i++) names[i] = miscs[i] == null ? "---" : Messages.titleCase(miscs[i].title());
-			Bag itemBag = null;
-			for (Bag bag : hero.belongings.getBags()) {
-				if (bag.items.contains(this)) {
-					itemBag = bag;
-					break;
+				for (int from : order) {
+					if (from < count && fitsSlot(from) && slots[from] != null && slots[from].fitsSlot(vacancy)) {
+						destinations[vacancy] = from;
+						break;
+					}
 				}
 			}
-			if (itemBag == null) return false;
-			final Bag sourceBag = itemBag;
-			GameScene.show(
-					new WndOptions(new ItemSprite(this),
-							Messages.get(KindofMisc.class, "unequip_title"),
-							Messages.get(KindofMisc.class, "unequip_message"),
-							names) {
-
-						@Override
-						protected void onSelect(int index) {
-
-							KindofMisc equipped = miscs[index];
-							// Free space in the actual bag without triggering automatic item transfers.
-							int slot = Dungeon.quickslot.getSlot(KindofMisc.this);
-							slotOfUnequipped = -1;
-							if (!sourceBag.items.remove(KindofMisc.this)) return;
-							if (equipped.doUnequip(hero, true, false)) {
-								//swap out equip in misc slot if needed
-								if (index == 0 && KindofMisc.this instanceof Ring){
-									if (hero.belongings.misc instanceof Artifact) {
-										hero.belongings.artifact = (Artifact) hero.belongings.misc;
-										hero.belongings.misc = null;
-									} else {
-										hero.belongings.artifact = (Artifact) hero.belongings.extraMisc;
-										hero.belongings.extraMisc = null;
-									}
-								} else if (index == 2 && KindofMisc.this instanceof Artifact){
-									if (hero.belongings.misc instanceof Ring) {
-										hero.belongings.ring = (Ring) hero.belongings.misc;
-										hero.belongings.misc = null;
-									} else {
-										hero.belongings.ring = (Ring) hero.belongings.extraMisc;
-										hero.belongings.extraMisc = null;
-									}
-								}
-								sourceBag.items.add(KindofMisc.this);
-								doEquip(hero);
-							} else {
-								sourceBag.items.add(KindofMisc.this);
-							}
-							if (slot != -1) {
-								Dungeon.quickslot.setSlot(slot, KindofMisc.this);
-							} else if (slotOfUnequipped != -1 && defaultAction() != null){
-								Dungeon.quickslot.setSlot(slotOfUnequipped, KindofMisc.this);
-							}
-							updateQuickslot();
-						}
-
-						@Override
-						protected boolean enabled(int index) {
-							return enabled[index];
-						}
-					});
-
-			return false;
-
-		} else {
-
-			if (this instanceof Artifact){
-				if (hero.belongings.artifact == null)   hero.belongings.artifact = (Artifact) this;
-				else if (hero.belongings.misc == null) hero.belongings.misc = this;
-				else                                  hero.belongings.extraMisc = this;
-			} else if (this instanceof Ring){
-				if (hero.belongings.ring == null)   hero.belongings.ring = (Ring) this;
-				else if (hero.belongings.misc == null) hero.belongings.misc = this;
-				else                                  hero.belongings.extraMisc = this;
+		}
+		for (int vacancy : order) {
+			if (vacancy < count && slots[vacancy] == null && destinations[vacancy] >= 0) {
+				equipInSlot(hero, slots, vacancy, destinations[vacancy]);
+				return true;
 			}
-
-			detach( hero.belongings.backpack );
-
-			Talent.onItemEquipped(hero, this);
-			activate( hero );
-
-			cursedKnown = true;
-			if (cursed) {
-				equipCursed( hero );
-				GLog.n( Messages.get(this, "equip_cursed", this) );
-			}
-
-			hero.spendAndNext( timeToEquip(hero) );
-			return true;
-
 		}
 
+		String[] names = new String[count];
+		for (int i = 0; i < count; i++) {
+			names[i] = slots[i] == null ? "---" : Messages.titleCase(slots[i].title());
+		}
+		for (Bag bag : hero.belongings.getBags()) {
+			if (!bag.items.contains(this)) continue;
+			GameScene.show(new WndOptions(new ItemSprite(this),
+					Messages.get(KindofMisc.class, "unequip_title"),
+					Messages.get(KindofMisc.class, "unequip_message"), names) {
+				@Override
+				protected void onSelect(int index) {
+					int quickslot = Dungeon.quickslot.getSlot(KindofMisc.this);
+					slotOfUnequipped = -1;
+					// Make room for the outgoing item even when the source bag is full.
+					if (!bag.items.remove(KindofMisc.this)) return;
+					boolean swapped = slots[index].doUnequip(hero, true, false);
+					bag.items.add(KindofMisc.this);
+					if (!swapped) return;
+					KindofMisc.this.doEquip(hero);
+					if (quickslot != -1) Dungeon.quickslot.setSlot(quickslot, KindofMisc.this);
+					else if (slotOfUnequipped != -1 && defaultAction() != null) {
+						Dungeon.quickslot.setSlot(slotOfUnequipped, KindofMisc.this);
+					}
+					updateQuickslot();
+				}
+
+				@Override
+				protected boolean enabled(int index) {
+					return slots[index] != null && destinations[index] >= 0;
+				}
+			});
+			break;
+		}
+		return false;
+	}
+
+	private boolean fitsSlot(int slot) {
+		return this instanceof ConsumableAccessory || slot == 1 || slot == 3
+				|| (slot == 0 && this instanceof Artifact) || (slot == 2 && this instanceof Ring);
+	}
+
+	private void equipInSlot(Hero hero, KindofMisc[] slots, int vacancy, int destination) {
+		slots[vacancy] = slots[destination];
+		slots[destination] = this;
+		hero.belongings.artifact = slots[0];
+		hero.belongings.misc = slots[1];
+		hero.belongings.ring = slots[2];
+		hero.belongings.extraMisc = slots[3];
+
+		detach(hero.belongings.backpack);
+		Talent.onItemEquipped(hero, this);
+		activate(hero);
+		cursedKnown = true;
+		if (cursed) {
+			equipCursed(hero);
+			GLog.n(Messages.get(this, "equip_cursed", this));
+		}
+		hero.spendAndNext(timeToEquip(hero));
 	}
 
 	@Override

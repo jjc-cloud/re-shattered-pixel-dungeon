@@ -1,44 +1,54 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.badlogic.gdx.utils.IntArray;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 
-/** 不同种类的宝石共用一个物品堆，放下和出售整堆，投掷随机取一颗。 */
+/** 珠宝共用一格。入袋顺序用于重建外观，各品种的数量用于交易与图鉴。 */
 public class Gem extends Item {
 
-	public static final float INVENTORY_SCALE = 1f / 2f;
-	private static final float UNPLACED = -1000f;
-	private static float[][][][] overlapRatios;
-
 	public enum Type {
-		ROUGH_RUBY(ItemSpriteSheet.ROUGH_RUBY, 300),
-		ROUGH_DIAMOND(ItemSpriteSheet.ROUGH_DIAMOND, 300),
-		ROUGH_TOPAZ(ItemSpriteSheet.ROUGH_TOPAZ, 300),
-		RUBY(ItemSpriteSheet.RUBY, 600),
-		DIAMOND(ItemSpriteSheet.DIAMOND, 600),
-		TOPAZ(ItemSpriteSheet.TOPAZ, 600);
+		ROUGH_RUBY(ItemSpriteSheet.ROUGH_RUBY, 300, RoughRuby.class),
+		ROUGH_DIAMOND(ItemSpriteSheet.ROUGH_DIAMOND, 300, RoughDiamond.class),
+		ROUGH_TOPAZ(ItemSpriteSheet.ROUGH_TOPAZ, 300, RoughTopaz.class),
+		RUBY(ItemSpriteSheet.RUBY, 600, Ruby.class),
+		DIAMOND(ItemSpriteSheet.DIAMOND, 600, Diamond.class),
+		TOPAZ(ItemSpriteSheet.TOPAZ, 600, Topaz.class);
 
 		public final int image;
 		public final int price;
+		public final Class<? extends Gem> entry;
 
-		Type(int image, int price) {
+		Type(int image, int price, Class<? extends Gem> entry) {
 			this.image = image;
 			this.price = price;
+			this.entry = entry;
 		}
 	}
 
-	public int[] counts = new int[Type.values().length];
-	public float[] offsetX = new float[counts.length];
-	public float[] offsetY = new float[counts.length];
-	private int layoutSpan;
+	// 图鉴和物资箱通过物品类索引条目，各品种仍可混装在同一堆。
+	public static class RoughRuby extends Gem { public RoughRuby() { super(Type.ROUGH_RUBY, 1); } }
+	public static class RoughDiamond extends Gem { public RoughDiamond() { super(Type.ROUGH_DIAMOND, 1); } }
+	public static class RoughTopaz extends Gem { public RoughTopaz() { super(Type.ROUGH_TOPAZ, 1); } }
+	public static class Ruby extends Gem { public Ruby() { super(Type.RUBY, 1); } }
+	public static class Diamond extends Gem { public Diamond() { super(Type.DIAMOND, 1); } }
+	public static class Topaz extends Gem { public Topaz() { super(Type.TOPAZ, 1); } }
+
+	private static final Type[] TYPES = Type.values();
+	private static final java.util.Random APPEARANCE = new java.util.Random();
+	private final IntArray pieces = new IntArray();
+	private final int[] counts = new int[TYPES.length];
+	private long layoutSeed = APPEARANCE.nextLong();
+	private Stone[] layout;
 	private int thrownType = -1;
 
 	public Gem() {
@@ -51,81 +61,79 @@ public class Gem extends Item {
 		defaultAction = AC_THROW;
 		usesTargeting = true;
 		image = type.image;
-		counts[type.ordinal()] = amount;
-		quantity = amount;
-		Arrays.fill(offsetX, UNPLACED);
-		Arrays.fill(offsetY, UNPLACED);
-		layout();
+		addPieces(type.ordinal(), amount);
 	}
 
-	/** 先决定种类，抽中金币后才复用 Gold.random() 生成数量。 */
+	private void addPieces(int kind, int amount) {
+		pieces.ensureCapacity(amount);
+		for (int i = 0; i < amount; i++) pieces.add(kind);
+		counts[kind] += amount;
+		quantity = pieces.size;
+		layout = null;
+	}
+
 	public static Item generateTreasure() {
 		if (Dungeon.depth >= 1 && Dungeon.depth <= 24) {
 			float roll = Random.Float();
-			float roughChance = 0.15f;
-			float gemChance = 0.05f;
-			if (roll < roughChance) return new Gem(Type.values()[Random.Int(3)], 1);
-			if (roll < roughChance + gemChance) return new Gem(Type.values()[3 + Random.Int(3)], 1);
+			if (roll < 0.15f) return new Gem(Random.oneOf(Type.ROUGH_RUBY, Type.ROUGH_DIAMOND, Type.ROUGH_TOPAZ), 1);
+			if (roll < 0.20f) return new Gem(Random.oneOf(Type.RUBY, Type.DIAMOND, Type.TOPAZ), 1);
 		}
 		return new Gold().random();
 	}
 
 	@Override
-	public Item random() {
-		Arrays.fill(counts, 0);
-		Arrays.fill(offsetX, UNPLACED);
-		Arrays.fill(offsetY, UNPLACED);
-		Type type = Random.element(Type.values());
-		counts[type.ordinal()] = quantity = 1;
+	public synchronized Item random() {
+		quantity(0);
+		Type type = Random.element(TYPES);
 		image = type.image;
-		layout();
+		addPieces(type.ordinal(), 1);
 		return this;
 	}
 
 	@Override
-	public Item merge(Item other) {
+	public synchronized Item merge(Item other) {
 		if (isSimilar(other)) {
 			Gem gems = (Gem) other;
-			// 合并后仍让拾取动画使用原来的单颗贴图。
 			gems.image = gems.image();
-			for (int i = 0; i < counts.length; i++) {
-				counts[i] += gems.counts[i];
-			}
+			pieces.addAll(gems.pieces);
+			for (int i = 0; i < counts.length; i++) counts[i] += gems.counts[i];
 			super.merge(other);
-			Arrays.fill(gems.counts, 0);
-			layout();
+			gems.quantity(0);
+			layout = null;
 		}
 		return this;
 	}
 
 	private int randomType() {
-		ArrayList<Integer> available = new ArrayList<>();
+		int kinds = 0;
+		for (int count : counts) if (count > 0) kinds++;
+		int choice = Random.Int(kinds);
 		for (int i = 0; i < counts.length; i++) {
-			if (counts[i] > 0) available.add(i);
+			if (counts[i] > 0 && choice-- == 0) return i;
 		}
-		return Random.element(available);
+		throw new IllegalStateException("Empty gem pile");
 	}
 
 	@Override
 	public void cast(Hero user, int dst) {
-		// 在动画开始前选一次，拆分时沿用，保证飞行和落地的是同一颗。
 		thrownType = randomType();
 		super.cast(user, dst);
 	}
 
 	@Override
-	public Item split(int amount) {
+	public synchronized Item split(int amount) {
 		if (amount <= 0 || amount >= quantity) return null;
 		Gem split = (Gem) duplicate();
-		Arrays.fill(split.counts, 0);
+		split.quantity(0);
 		for (int i = 0; i < amount; i++) {
-			int type = thrownType >= 0 ? thrownType : randomType();
+			int kind = thrownType >= 0 ? thrownType : randomType();
 			thrownType = -1;
-			counts[type]--;
-			split.counts[type]++;
+			pieces.removeIndex(pieces.lastIndexOf(kind));
+			counts[kind]--;
+			split.addPieces(kind, 1);
 		}
-		quantity -= amount;
-		split.quantity = amount;
+		quantity = pieces.size;
+		layout = null;
 		return split;
 	}
 
@@ -136,18 +144,16 @@ public class Gem extends Item {
 	}
 
 	@Override
-	public Item quantity(int value) {
+	public synchronized Item quantity(int value) {
 		if (value <= 0) {
+			pieces.clear();
 			Arrays.fill(counts, 0);
 			quantity = 0;
+			layout = null;
 		} else if (value < quantity) {
 			split(quantity - value);
 		} else if (value > quantity) {
-			int type = 0;
-			while (type < counts.length - 1 && counts[type] == 0) type++;
-			counts[type] += value - quantity;
-			quantity = value;
-			layout();
+			addPieces(pieces.size == 0 ? 0 : pieces.first(), value - quantity);
 		}
 		return this;
 	}
@@ -159,41 +165,54 @@ public class Gem extends Item {
 
 	@Override
 	public int image() {
-		if (thrownType >= 0) return Type.values()[thrownType].image;
-		for (int i = 0; i < counts.length; i++) {
-			if (counts[i] > 0) return Type.values()[i].image;
-		}
-		return image;
+		if (thrownType >= 0) return TYPES[thrownType].image;
+		return pieces.size > 0 ? TYPES[pieces.first()].image : image;
 	}
 
 	@Override
 	public String name() {
-		int kinds = 0, type = 0;
-		for (int i = 0; i < counts.length; i++) {
-			if (counts[i] > 0) {
-				kinds++;
-				type = i;
-			}
+		if (pieces.size > 0 && counts[pieces.first()] == quantity) {
+			return Messages.get(TYPES[pieces.first()].entry, "name");
 		}
-		return kinds == 1 ? Messages.get(this, Type.values()[type].name().toLowerCase(java.util.Locale.ROOT)) : super.name();
+		return Messages.get(Gem.class, "name");
 	}
 
 	@Override
 	public String desc() {
-		StringBuilder description = new StringBuilder(super.desc());
-		for (int i = 0; i < counts.length; i++) {
-			if (counts[i] > 0) {
-				description.append("\n").append(Messages.get(this, "contents",
-						Messages.get(this, Type.values()[i].name().toLowerCase(java.util.Locale.ROOT)), counts[i]));
+		if (pieces.size > 0 && counts[pieces.first()] == quantity) {
+			return Messages.get(TYPES[pieces.first()].entry, "desc");
+		}
+		StringBuilder description = new StringBuilder(Messages.get(Gem.class, "desc"));
+		for (Type type : TYPES) {
+			if (counts[type.ordinal()] > 0) {
+				description.append("\n").append(Messages.get(Gem.class, "contents",
+						Messages.get(type.entry, "name"), counts[type.ordinal()]));
 			}
 		}
 		return description.toString();
 	}
 
 	@Override
+	protected void recordDiscovery() {
+		for (Type type : TYPES) {
+			if (counts[type.ordinal()] > 0) {
+				if (!Catalog.isSeen(type.entry)) Catalog.setSeen(type.entry);
+				Statistics.itemTypesDiscovered.add(type.entry);
+			}
+		}
+	}
+
+	public void recordSale() {
+		recordDiscovery();
+		for (Type type : TYPES) {
+			if (counts[type.ordinal()] > 0) Catalog.countUses(type.entry, counts[type.ordinal()]);
+		}
+	}
+
+	@Override
 	public int value() {
 		int total = 0;
-		for (int i = 0; i < counts.length; i++) total += counts[i] * Type.values()[i].price;
+		for (Type type : TYPES) total += counts[type.ordinal()] * type.price;
 		return total;
 	}
 
@@ -207,184 +226,90 @@ public class Gem extends Item {
 		return true;
 	}
 
-	/** 按可见像素排列成一堆，每种宝石至少与另一种重叠 10%～20%，方向随机。 */
-	private void layout() {
-		ArrayList<Integer> kinds = new ArrayList<>();
-		for (int i = 0; i < counts.length; i++) if (counts[i] > 0) kinds.add(i);
-		if (kinds.isEmpty()) return;
-		int size = ItemSpriteSheet.SIZE;
-		int nominalSpan = Math.round(size / INVENTORY_SCALE) - size;
-		if (kinds.size() == 1) {
-			Arrays.fill(offsetX, UNPLACED);
-			Arrays.fill(offsetY, UNPLACED);
-			int kind = kinds.get(0);
-			offsetX[kind] = offsetY[kind] = nominalSpan * INVENTORY_SCALE / 2f;
-			layoutSpan = nominalSpan;
-			return;
-		}
+	public static class Stone {
+		public final Type type;
+		public final float x, y, height, angle, scale;
+		public final float shadowOffset, light;
 
-		// 缓存各贴图的可见像素相交比例，透明边角不参与重叠计算。
-		if (overlapRatios == null) {
-			int[][] rows = new int[counts.length][size];
-			int[] areas = new int[counts.length];
-			for (int i = 0; i < counts.length; i++) {
-				for (int y = 0; y < size; y++) {
-					for (int x = 0; x < size; x++) {
-						if ((ItemSprite.pick(Type.values()[i].image, x, y) >>> 24) != 0) rows[i][y] |= 1 << x;
-					}
-					areas[i] += Integer.bitCount(rows[i][y]);
+		private Stone(Type type, float x, float y, float height, float angle, float scale) {
+			this.type = type;
+			this.x = x;
+			this.y = y;
+			this.height = height;
+			this.angle = angle;
+			this.scale = scale;
+			// 袋底中央更深，袋壁和叠起的珠宝都更靠近袋口。
+			shadowOffset = 0.32f + 0.20f * Math.min(height, 4f);
+			light = 0.79f + 0.06f * Math.min(height, 3.5f);
+		}
+	}
+
+	public synchronized Stone[] layout() {
+		if (layout != null) return layout;
+		java.util.Random random = new java.util.Random(layoutSeed);
+		Stone[] stones = new Stone[pieces.size];
+		// 格内的高度场起初是凹面。每落下一颗，就给后来的珠宝留下一个圆顶形的支撑面。
+		float[][] surface = new float[17][17];
+		for (int y = 0; y < 17; y++) {
+			for (int x = 0; x < 17; x++) {
+				surface[y][x] = 0.075f * ((x-8)*(x-8) + (y-8)*(y-8));
+			}
+		}
+		for (int i = 0; i < stones.length; i++) {
+			float angle = random.nextFloat() * 360f;
+			float scale = 0.35f + random.nextFloat() * 0.04f;
+			double radians = Math.toRadians(angle);
+			float radius = 7.45f - 8 * scale * (float)(Math.abs(Math.cos(radians)) + Math.abs(Math.sin(radians)));
+			float bestX = 8, bestY = 8, lowest = Float.MAX_VALUE;
+			for (int sample = 0; sample < 24; sample++) {
+				double direction = random.nextDouble() * 2 * Math.PI;
+				float distance = radius * (float)Math.sqrt(random.nextFloat());
+				float x = 8 + distance * (float)Math.cos(direction);
+				float y = 8 + distance * (float)Math.sin(direction);
+				int ix = (int)x, iy = (int)y;
+				float fx = x - ix, fy = y - iy;
+				float h = (1-fy) * ((1-fx)*surface[iy][ix] + fx*surface[iy][ix+1])
+						+ fy * ((1-fx)*surface[iy+1][ix] + fx*surface[iy+1][ix+1]);
+				if (h < lowest) {
+					lowest = h;
+					bestX = x;
+					bestY = y;
 				}
 			}
-			float[][][][] ratios = new float[counts.length][counts.length][size * 2 - 1][size * 2 - 1];
-			for (int i = 0; i < counts.length; i++) {
-				for (int j = i; j < counts.length; j++) {
-					for (int dx = 1 - size; dx < size; dx++) {
-						for (int dy = 1 - size; dy < size; dy++) {
-							int intersection = 0;
-							for (int y = 0; y < size; y++) {
-								int otherY = y - dy;
-								if (otherY < 0 || otherY >= size) continue;
-								int shifted = dx >= 0 ? rows[j][otherY] << dx : rows[j][otherY] >>> -dx;
-								intersection += Integer.bitCount(rows[i][y] & shifted);
-							}
-							float ratio = intersection / (float) Math.max(1, Math.min(areas[i], areas[j]));
-							ratios[i][j][dx + size - 1][dy + size - 1] = ratio;
-							ratios[j][i][-dx + size - 1][-dy + size - 1] = ratio;
-						}
-					}
+			stones[i] = new Stone(TYPES[pieces.get(i)], bestX, bestY, lowest, angle, scale);
+			float footprint = 11 * scale;
+			for (int y = Math.max(0, (int)(bestY-footprint)); y <= Math.min(16, bestY+footprint); y++) {
+				for (int x = Math.max(0, (int)(bestX-footprint)); x <= Math.min(16, bestX+footprint); x++) {
+					float dx = x-bestX, dy = y-bestY;
+					float dome = 1 - (dx*dx + dy*dy) / (footprint*footprint);
+					if (dome > 0) surface[y][x] = Math.max(surface[y][x], lowest + 1.9f*dome);
 				}
 			}
-			overlapRatios = ratios;
 		}
-
-		int[] positionsX = new int[counts.length];
-		int[] positionsY = new int[counts.length];
-		float savedShift = (nominalSpan - layoutSpan) / 2f;
-		boolean valid = layoutSpan >= nominalSpan;
-		boolean[][] touches = new boolean[counts.length][counts.length];
-		for (int kind : kinds) {
-			float x = offsetX[kind] / INVENTORY_SCALE - savedShift;
-			float y = offsetY[kind] / INVENTORY_SCALE - savedShift;
-			positionsX[kind] = Math.round(x);
-			positionsY[kind] = Math.round(y);
-			valid &= x >= 0 && x <= layoutSpan && y >= 0 && y <= layoutSpan;
-		}
-		if (valid) {
-			for (int i : kinds) {
-				for (int j : kinds) {
-					if (i == j) continue;
-					float relativeX = (offsetX[j] - offsetX[i]) / INVENTORY_SCALE;
-					float relativeY = (offsetY[j] - offsetY[i]) / INVENTORY_SCALE;
-					int dx = positionsX[j] - positionsX[i], dy = positionsY[j] - positionsY[i];
-					valid &= Math.abs(relativeX - dx) < 0.001f && Math.abs(relativeY - dy) < 0.001f;
-					float ratio = Math.abs(dx) < size && Math.abs(dy) < size
-							? overlapRatios[i][j][dx + size - 1][dy + size - 1] : 0;
-					valid &= ratio <= 0.20f;
-					touches[i][j] = ratio >= 0.10f;
-				}
-			}
-			boolean[] connected = new boolean[counts.length];
-			connected[kinds.get(0)] = true;
-			for (int pass = 0; pass < kinds.size(); pass++) {
-				for (int i : kinds) for (int j : kinds) if (connected[i] && touches[i][j]) connected[j] = true;
-			}
-			for (int kind : kinds) valid &= connected[kind];
-			if (valid) return;
-		}
-
-		// 使用独立随机源安排外观，避免位置搜索消耗地牢或投掷的随机序列。
-		Random.pushGenerator();
-		try {
-			// 随机搜索二维位置，失败时回退重选位置，不使用分行排列。
-			int totalBudget = 3_000_000;
-			int maxSpan = nominalSpan + size;
-			for (int span = nominalSpan; span <= maxSpan && totalBudget > 0; span += 2) {
-				int side = span + 1;
-				int[][] candidates = new int[kinds.size()][side * side];
-				for (int[] choices : candidates) for (int i = 0; i < choices.length; i++) choices[i] = i;
-				for (int attempt = 0; attempt < 32 && totalBudget > 0; attempt++) {
-					Random.shuffle(kinds);
-					for (int[] choices : candidates) Random.shuffle(choices);
-					int first = kinds.get(0);
-					positionsX[first] = span / 2 + Random.IntRange(-2, 2);
-					positionsY[first] = span / 2 + Random.IntRange(-2, 2);
-					int[] next = new int[kinds.size()];
-					int depth = 1;
-					int budget = 40000;
-					while (depth > 0 && depth < kinds.size() && budget-- > 0 && totalBudget-- > 0) {
-						if (next[depth] == candidates[depth].length) {
-							depth--;
-							continue;
-						}
-						int kind = kinds.get(depth);
-						int choice = candidates[depth][next[depth]++];
-						int x = choice % side, y = choice / side;
-						boolean overlaps = false, allowed = true;
-						for (int j = 0; j < depth; j++) {
-							int other = kinds.get(j);
-							int dx = positionsX[other] - x, dy = positionsY[other] - y;
-							float ratio = Math.abs(dx) < size && Math.abs(dy) < size
-									? overlapRatios[kind][other][dx + size - 1][dy + size - 1] : 0;
-							if (ratio > 0.20f) {
-								allowed = false;
-								break;
-							}
-							overlaps |= ratio >= 0.10f;
-						}
-						if (!allowed || !overlaps) continue;
-						positionsX[kind] = x;
-						positionsY[kind] = y;
-						if (++depth < kinds.size()) next[depth] = 0;
-					}
-					if (depth != kinds.size()) continue;
-
-					int minX = span, maxX = 0, minY = span, maxY = 0;
-					for (int kind : kinds) {
-						minX = Math.min(minX, positionsX[kind]); maxX = Math.max(maxX, positionsX[kind]);
-						minY = Math.min(minY, positionsY[kind]); maxY = Math.max(maxY, positionsY[kind]);
-					}
-					float centerX = (nominalSpan - minX - maxX) / 2f;
-					float centerY = (nominalSpan - minY - maxY) / 2f;
-					Arrays.fill(offsetX, UNPLACED);
-					Arrays.fill(offsetY, UNPLACED);
-					for (int kind : kinds) {
-						offsetX[kind] = (positionsX[kind] + centerX) * INVENTORY_SCALE;
-						offsetY[kind] = (positionsY[kind] + centerY) * INVENTORY_SCALE;
-					}
-					// 记录实际跨度，使保存的位置能在下次载入时保持稳定。
-					layoutSpan = Math.max(nominalSpan, Math.max(maxX - minX, maxY - minY));
-					return;
-				}
-			}
-			// 耗尽整体预算后保留已有外观，仅为新种类填入有界随机偏移。
-			// 此降级只保证位置可用，不承诺满足严格的重叠比例。
-			for (int kind : kinds) {
-				if (offsetX[kind] == UNPLACED) offsetX[kind] = Random.Int(nominalSpan + 1) * INVENTORY_SCALE;
-				if (offsetY[kind] == UNPLACED) offsetY[kind] = Random.Int(nominalSpan + 1) * INVENTORY_SCALE;
-			}
-			layoutSpan = Math.max(layoutSpan, nominalSpan);
-		} finally {
-			Random.popGenerator();
-		}
+		Arrays.sort(stones, Comparator.comparingDouble(stone -> stone.height));
+		return layout = stones;
 	}
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
-		bundle.put("gem_counts", counts);
-		bundle.put("gem_offset_x", offsetX);
-		bundle.put("gem_offset_y", offsetY);
-		bundle.put("gem_layout_span", layoutSpan);
+		String[] order = new String[pieces.size];
+		for (int i = 0; i < order.length; i++) order[i] = TYPES[pieces.get(i)].name();
+		bundle.put("gem_order", order);
+		bundle.put("gem_seed", layoutSeed);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		counts = bundle.getIntArray("gem_counts");
-		offsetX = bundle.getFloatArray("gem_offset_x");
-		offsetY = bundle.getFloatArray("gem_offset_y");
-		layoutSpan = bundle.getInt("gem_layout_span");
+		quantity(0);
+		if (bundle.contains("gem_order")) {
+			layoutSeed = bundle.getLong("gem_seed");
+			for (String kind : bundle.getStringArray("gem_order")) addPieces(Type.valueOf(kind).ordinal(), 1);
+		} else {
+			int[] oldCounts = bundle.getIntArray("gem_counts");
+			for (int i = 0; i < Math.min(oldCounts.length, counts.length); i++) addPieces(i, oldCounts[i]);
+		}
 		thrownType = -1;
-		layout();
 	}
 }

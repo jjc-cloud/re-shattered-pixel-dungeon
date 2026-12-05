@@ -269,8 +269,7 @@ public class Item implements Bundlable {
 						Badges.validateItemLevelAquired( this );
 						Talent.onItemCollected(Dungeon.hero, item);
 						if (isIdentified()) {
-							Catalog.setSeen(getClass());
-							Statistics.itemTypesDiscovered.add(getClass());
+							item.recordDiscovery();
 						}
 					}
 					if (TippedDart.lostDarts > 0){
@@ -299,8 +298,7 @@ public class Item implements Bundlable {
 			Badges.validateItemLevelAquired( this );
 			Talent.onItemCollected( Dungeon.hero, this );
 			if (isIdentified()){
-				Catalog.setSeen(getClass());
-				Statistics.itemTypesDiscovered.add(getClass());
+				recordDiscovery();
 			}
 		}
 
@@ -418,7 +416,8 @@ public class Item implements Bundlable {
 	}
 	
 	public boolean isSimilar( Item item ) {
-		return getClass() == item.getClass() && isVaultLoot() == item.isVaultLoot()
+		return (getClass() == item.getClass() || (this instanceof Gem && item instanceof Gem))
+				&& isVaultLoot() == item.isVaultLoot()
 				&& (keptThroughLostInventory() == item.keptThroughLostInventory()
 						|| (!Belongings.bundleRestoring
 								&& (Dungeon.hero == null || !Dungeon.hero.belongings.lostInventory())));
@@ -530,11 +529,15 @@ public class Item implements Bundlable {
 		return identify(true);
 	}
 
+	protected void recordDiscovery() {
+		Catalog.setSeen(getClass());
+		Statistics.itemTypesDiscovered.add(getClass());
+	}
+
 	public Item identify( boolean byHero ) {
 
 		if (byHero && Dungeon.hero != null && Dungeon.hero.isAlive()){
-			Catalog.setSeen(getClass());
-			Statistics.itemTypesDiscovered.add(getClass());
+			recordDiscovery();
 		}
 
 		levelKnown = true;

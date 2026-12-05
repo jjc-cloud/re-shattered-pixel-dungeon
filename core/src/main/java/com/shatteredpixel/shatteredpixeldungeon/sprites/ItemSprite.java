@@ -58,6 +58,7 @@ public class ItemSprite extends MovieClip {
 	public static final int SIZE	= 16;
 	
 	private static final float DROP_INTERVAL = 0.4f;
+	private static final float INVENTORY_GEM_SPREAD = 1.15f;
 	
 	public Heap heap;
 	private Gem gemPile;
@@ -211,7 +212,7 @@ public class ItemSprite extends MovieClip {
 		if (item instanceof Gem && item.quantity() > 0 && !(this instanceof MissileSprite)
 				&& (heap == null || item.quantity() > 1)) {
 			gemPile = (Gem) item;
-			// 保留一个物品格的布局范围，各种宝石在这个范围内缩放绘制。
+			// 珠宝围绕物品格中心逐颗绘制。
 			width = height = SIZE;
 		}
 		item.tintSprite(this);
@@ -327,18 +328,34 @@ public class ItemSprite extends MovieClip {
 	private void drawItem() {
 		if (gemPile != null) {
 			if (gemLayers == null) gemLayers = new Image[Gem.Type.values().length];
-			for (int i = 0; i < gemLayers.length; i++) {
-				if (gemPile.counts[i] <= 0) continue;
+			float spread = heap == null ? INVENTORY_GEM_SPREAD : 1f;
+			float middle = SIZE / 2f;
+			for (Gem.Stone stone : gemPile.layout()) {
+				int i = stone.type.ordinal();
 				if (gemLayers[i] == null) {
 					gemLayers[i] = new Image(Assets.Sprites.ITEMS);
-					gemLayers[i].frame(ItemSpriteSheet.Frames.film.get(Gem.Type.values()[i].image));
+					gemLayers[i].frame(ItemSpriteSheet.Frames.film.get(stone.type.image));
+					gemLayers[i].origin.set(gemLayers[i].width / 2, gemLayers[i].height / 2);
 				}
 				Image layer = gemLayers[i];
 				layer.camera = camera();
-				layer.scale.set(scale.x * Gem.INVENTORY_SCALE, scale.y * Gem.INVENTORY_SCALE);
-				layer.x = x + gemPile.offsetX[i] * scale.x;
-				layer.y = y + gemPile.offsetY[i] * scale.y;
-				layer.rm = rm; layer.gm = gm; layer.bm = bm; layer.am = am;
+				layer.scale.set(scale.x * stone.scale, scale.y * stone.scale);
+				layer.angle = stone.angle;
+				float centerX = x + (middle + (stone.x - middle) * spread) * scale.x - layer.origin.x;
+				float centerY = y + (middle + (stone.y - middle) * spread) * scale.y - layer.origin.y;
+
+				// 先把本颗的轮廓投在已绘出的袋底或下层珠宝上，光线来自左上方。
+				layer.x = centerX + 0.65f * stone.shadowOffset * scale.x;
+				layer.y = centerY + stone.shadowOffset * scale.y;
+				layer.rm = layer.gm = layer.bm = layer.ra = layer.ga = layer.ba = 0;
+				layer.am = am * 0.52f;
+				layer.aa = aa * 0.52f;
+				layer.draw();
+
+				layer.x = centerX;
+				layer.y = centerY;
+				layer.rm = rm * stone.light; layer.gm = gm * stone.light; layer.bm = bm * stone.light;
+				layer.am = am;
 				layer.ra = ra; layer.ga = ga; layer.ba = ba; layer.aa = aa;
 				layer.draw();
 			}

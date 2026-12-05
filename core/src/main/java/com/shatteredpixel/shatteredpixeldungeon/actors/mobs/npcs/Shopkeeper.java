@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.Gem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.ShopOrder;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
@@ -400,7 +401,7 @@ public class Shopkeeper extends NPC {
 		buybackItems.clear();
 		if (bundle.contains(BUYBACK_ITEMS)){
 			for (Bundlable i : bundle.getCollection(BUYBACK_ITEMS)){
-				buybackItems.add((Item) i);
+				if (!(i instanceof Gem)) buybackItems.add((Item) i);
 			}
 		}
 		turnsSinceHarmed = bundle.contains(TURNS_SINCE_HARMED) ? bundle.getInt(TURNS_SINCE_HARMED) : -1;
